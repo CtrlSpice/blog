@@ -28,14 +28,14 @@ I may have mentioned it a couple of times.
 It's easier to show than tell, so let's walk through running a real eval against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) to measure how well coding agents investigate incidents across Grafana, Prometheus, Loki, Tempo, and `mcp-grafana`.
 Spoiler: across 11 matched model-and-effort runs, `otel-desktop-viewer` used 20% to 75% fewer tokens per trial (median 45%), while pass rates on the 45 tasks without grading-target conflicts split right down the middle (five pairs within 5 points, three ahead on my viewer, and three ahead on Grafana).
 
 ## What is o11y-bench?
 
-`o11y-bench` loads simulated microservice incident telemetry (traces, metrics, and logs) and tests coding agents across [64 observability tasks](https://o11ybench.ai/tasks/).
+Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) to measure how well coding agents investigate incidents across Grafana, Prometheus, Loki, Tempo, and `mcp-grafana`.
+It loads simulated microservice telemetry (traces, metrics, and logs) and tests agents across [64 observability tasks](https://o11ybench.ai/tasks/).
 Of those 64 tasks, 51 are telemetry investigations that ask for concrete facts from the data, such as a root cause, an error rate, or a slow service path.
-I omitted the other 13 tasks because they test Grafana-specific product features (`7` dashboard-building tasks and `6` Grafana API tasks like listing datasources or editing saved panels) that aren't relevant to `otel-desktop-viewer`.
+I omitted the other 13 tasks because they test Grafana-specific product features (7 dashboard-building tasks and 6 Grafana API tasks like listing datasources or editing saved panels) that aren't relevant to `otel-desktop-viewer`.
 To keep the sets identical, I sliced Grafana's published leaderboard runs to the exact same 51 tasks, with each task run 3 times (`k = 3`).
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
