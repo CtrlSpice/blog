@@ -20,21 +20,19 @@ Audience:
 - Secondary reader: Observability, SRE, and AI-eval engineers (including Grafana folks) who will scrutinize methodology and numbers. Score-tabbed tables, collapsible reconciliation notes, and "Keeping the test fair" give them every receipt without slowing down the main read.
 -->
 
-[otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer) is a single-binary local OpenTelemetry viewer backed by DuckDB.
-You point your traces, metrics, and logs at it, and you and your coding agent can inspect them right on your laptop.
-I may have mentioned it a couple of times.
+[otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer) is my single-binary local OpenTelemetry viewer backed by DuckDB (I may have mentioned it a couple of times).
+[v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0) adds an Evals workspace so you can import and compare agent runs right on your laptop.
 
-[v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0) adds an Evals workspace so you can import and compare agent runs locally.
-It's easier to show than tell, so let's walk through running a real eval against... `otel-desktop-viewer` (meta, right?).
+It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens per attempt (median 45%).
-On the 45 tasks without Prometheus or Tempo math differences, pass rates split right down the middle: five pairs landed within 5 percentage points of each other, three favoured my viewer, and three favoured Grafana.
+Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
+Pass rates on the 45 clean tasks split straight down the middle: five pairs within 5 points, three for my viewer, and three for Grafana.
 
 ## What is o11y-bench?
 
 Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) to measure how well coding agents investigate incidents across Grafana, Prometheus, Loki, Tempo, and `mcp-grafana`.
-It loads simulated microservice telemetry (traces, metrics, and logs) and tests agents across [64 observability tasks](https://o11ybench.ai/tasks/).
+It loads simulated microservice telemetry and tests agents across [64 observability tasks](https://o11ybench.ai/tasks/).
 51 of those 64 tasks are telemetry investigations that ask for facts from the data, like a root cause, an error rate, or a slow service path.
 I dropped the other 13 because they test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels) that aren't relevant to `otel-desktop-viewer`.
 To keep the comparison identical, I filtered Grafana's published leaderboard to the same 51 tasks, run 3 times each (`k = 3`).
