@@ -39,9 +39,9 @@ I omitted the other 13 tasks because they test Grafana-specific product features
 To keep the sets identical, I sliced Grafana's published leaderboard runs to the exact same 51 tasks, with each task run 3 times (`k = 3`).
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
-- **`k = 3`:** Every task runs 3 times (`51` tasks, `153` total attempts).
-- **`Pass@1`:** Share of all attempts that pass (`102 / 153 = 66.7%`).
-- **`Pass^3`:** Share of tasks where **all 3** attempts pass. Pass twice and fail once, and that task scores `0`, so a lucky run cannot hide flakiness.
+- **k = 3:** Every task runs 3 times. For 51 tasks, that gives us 153 total attempts.
+- **Pass@1:** How often a single attempt passes. If 102 of 153 attempts pass, Pass@1 is 66.7%.
+- **Pass^3:** How often a task passes all 3 times in a row. If an agent passes twice and fails once, that task counts as a failure, so a lucky run cannot hide flakiness.
 {{< /lulu-note >}}
 
 `o11y-bench` runs on [Harbor](https://harborframework.com), an open-source benchmark runner.

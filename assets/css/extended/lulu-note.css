@@ -12,7 +12,6 @@
   --lulu-rule: color-mix(in srgb, var(--lulu-info) 22%, var(--lulu-border));
   --lulu-header-bg: color-mix(in srgb, var(--lulu-info) 10%, var(--lulu-surface));
   --lulu-body-bg: color-mix(in srgb, var(--lulu-info) 3.5%, var(--lulu-canvas));
-  --lulu-code-bg: color-mix(in srgb, var(--lulu-info) 11%, var(--lulu-surface));
 
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
@@ -28,7 +27,6 @@
   --lulu-info: var(--color-info, #68a5d5);
   --lulu-header-bg: color-mix(in srgb, var(--lulu-info) 12%, var(--lulu-surface));
   --lulu-body-bg: color-mix(in srgb, var(--lulu-info) 4%, var(--lulu-surface));
-  --lulu-code-bg: color-mix(in srgb, var(--lulu-info) 18%, var(--lulu-surface));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -187,13 +185,7 @@
 }
 
 .post-content .lulu-note__body ul > li + li {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid color-mix(in srgb, var(--lulu-info) 13%, var(--lulu-border));
-}
-
-.post-content .lulu-note__body ul > li + li::before {
-  top: calc(0.5rem + 0.59em);
+  margin-top: 0.55rem;
 }
 
 .post-content .lulu-note__body ol > li + li {
@@ -206,11 +198,11 @@
 
 .post-content .lulu-note :not(pre) > code {
   white-space: nowrap;
-  padding: 0.08rem 0.3rem;
-  background: var(--lulu-code-bg);
+  padding: 0;
+  background: transparent;
   border: 0;
-  border-radius: 4px;
-  font-size: 0.82em;
+  border-radius: 0;
+  font-size: 0.92em;
 }
 
 @media (max-width: 560px) {
