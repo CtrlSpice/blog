@@ -2,7 +2,16 @@
 {{- with .Get "altFile" -}}
   {{- $alt = (resources.Get .).Content -}}
 {{- end -}}
+{{- $lightSrc := .Get "lightSrc" -}}
+{{- if $lightSrc }}
+<figure class="screenshot-slide--themed">
+  <a class="screenshot-slide__dark" href="{{ .Get "src" }}"><img src="{{ .Get "src" }}" width="{{ .Get "width" }}" height="{{ .Get "height" }}" alt="{{ $alt }}" loading="lazy"></a>
+  <a class="screenshot-slide__light" href="{{ $lightSrc }}"><img src="{{ $lightSrc }}" width="{{ .Get "width" }}" height="{{ .Get "height" }}" alt="{{ $alt }}" loading="lazy"></a>
+  <figcaption>{{ .Get "caption" }}</figcaption>
+</figure>
+{{- else }}
 <figure>
   <a href="{{ .Get "src" }}"><img src="{{ .Get "src" }}" width="{{ .Get "width" }}" height="{{ .Get "height" }}" alt="{{ $alt }}" loading="lazy"></a>
   <figcaption>{{ .Get "caption" }}</figcaption>
 </figure>
+{{- end }}

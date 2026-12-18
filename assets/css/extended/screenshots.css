@@ -46,6 +46,18 @@
   box-shadow: none;
 }
 
+.screenshot-slide--themed .screenshot-slide__light {
+  display: none;
+}
+
+:root[data-theme='light'] .screenshot-slide--themed .screenshot-slide__dark {
+  display: none;
+}
+
+:root[data-theme='light'] .screenshot-slide--themed .screenshot-slide__light {
+  display: block;
+}
+
 .screenshot-gallery__controls:not([hidden]) {
   display: grid;
   grid-template-columns: 44px minmax(0, max-content) 44px;
