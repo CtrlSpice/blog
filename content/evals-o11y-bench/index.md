@@ -21,31 +21,33 @@ Audience:
 -->
 
 [otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer) is a single-binary local OpenTelemetry viewer backed by DuckDB.
-You point your traces, metrics, and logs at it, and both you and your coding agent can inspect them right on your laptop.
+You point your traces, metrics, and logs at it, and you and your coding agent can inspect them right on your laptop.
 I may have mentioned it a couple of times.
 
 [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0) adds an Evals workspace so you can import and compare agent runs locally.
 It's easier to show than tell, so let's walk through running a real eval against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 11 matched model-and-effort runs, `otel-desktop-viewer` used 20% to 75% fewer tokens per trial (median 45%), while pass rates on the 45 tasks without grading-target conflicts split right down the middle (five pairs within 5 points, three ahead on my viewer, and three ahead on Grafana).
+Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens per attempt (median 45%).
+On the 45 tasks without Prometheus or Tempo math differences, pass rates split right down the middle: five pairs landed within 5 percentage points of each other, three favoured my viewer, and three favoured Grafana.
 
 ## What is o11y-bench?
 
 Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) to measure how well coding agents investigate incidents across Grafana, Prometheus, Loki, Tempo, and `mcp-grafana`.
 It loads simulated microservice telemetry (traces, metrics, and logs) and tests agents across [64 observability tasks](https://o11ybench.ai/tasks/).
-Of those 64 tasks, 51 are telemetry investigations that ask for concrete facts from the data, such as a root cause, an error rate, or a slow service path.
-I omitted the other 13 tasks because they test Grafana-specific product features (7 dashboard-building tasks and 6 Grafana API tasks like listing datasources or editing saved panels) that aren't relevant to `otel-desktop-viewer`.
-To keep the sets identical, I sliced Grafana's published leaderboard runs to the exact same 51 tasks, with each task run 3 times (`k = 3`).
+51 of those 64 tasks are telemetry investigations that ask for facts from the data, like a root cause, an error rate, or a slow service path.
+I dropped the other 13 because they test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels) that aren't relevant to `otel-desktop-viewer`.
+To keep the comparison identical, I filtered Grafana's published leaderboard to the same 51 tasks, run 3 times each (`k = 3`).
+Six of those 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks for the headline pass rates.
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
-- **k = 3:** Every task runs 3 times. For 51 tasks, that gives us 153 total attempts.
+- **k = 3:** Every task runs 3 times. Across 51 tasks, that is 153 attempts.
 - **Pass@1:** How often a single attempt passes. If 102 of 153 attempts pass, Pass@1 is 66.7%.
-- **Pass^3:** How often a task passes all 3 times in a row. If an agent passes twice and fails once, that task counts as a failure, so a lucky run cannot hide flakiness.
+- **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
 {{< /lulu-note >}}
 
 `o11y-bench` runs on [Harbor](https://harborframework.com), an open-source benchmark runner.
-For each attempt, Harbor launches a fresh Docker container, runs [OpenCode](https://opencode.ai) against either Grafana's five-service stack or `otel-desktop-viewer` (backed by one DuckDB file), and hands the final answer to the grader:
+For each attempt, Harbor launches a fresh Docker container and runs the [OpenCode](https://opencode.ai) coding agent against either Grafana's five-service stack (via `mcp-grafana`) or `otel-desktop-viewer` (one DuckDB file queried via CLI and SQL), then passes the agent's final answer to the grader:
 
 ```goat {alt="Horizontal flow diagram: Harbor drives OpenCode, which branches to either Grafana's 5 services or otel-desktop-viewer, then passes the answer to the Grader."}
                                  .-----------------------.
@@ -57,7 +59,8 @@ For each attempt, Harbor launches a fresh Docker container, runs [OpenCode](http
                                  '-----------------------'
 ```
 
-Harbor writes every tool call, token count, and grade to a local job folder, and I pull the whole run straight into `otel-desktop-viewer` with one command (`otel-desktop-viewer import ./harbor-job`).
+Harbor writes every tool call, token count, and grade to a local folder.
+One command pulls the whole run into `otel-desktop-viewer`: `otel-desktop-viewer import ./harbor-job`.
 
 ## From Harbor to otel-desktop-viewer
 
