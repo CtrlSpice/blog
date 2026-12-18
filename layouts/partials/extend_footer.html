@@ -5,6 +5,89 @@
   per-post and uncached.
 */}}
 
+<script>
+  (() => {
+    const updateScrollableRegions = () => {
+      document.querySelectorAll('.post-content pre code, .post-content table').forEach((region) => {
+        if (region.matches('pre code')) {
+          region.closest('pre')?.removeAttribute('tabindex');
+        }
+
+        const overflows = region.scrollWidth > region.clientWidth;
+
+        if (overflows) {
+          region.tabIndex = 0;
+          region.dataset.scrollFocus = '';
+        } else if ('scrollFocus' in region.dataset) {
+          region.removeAttribute('tabindex');
+          delete region.dataset.scrollFocus;
+        }
+      });
+    };
+
+    updateScrollableRegions();
+    document.fonts?.ready.then(updateScrollableRegions);
+    window.addEventListener('resize', updateScrollableRegions);
+
+    const initializeCopyButtons = () => {
+      document.querySelectorAll('.copy-code:not([data-copy-state-ready])').forEach((button) => {
+        button.dataset.copyStateReady = '';
+
+        const commandBlock = button.closest('.agent-session__command');
+        if (commandBlock) {
+          const code = commandBlock.querySelector('pre > code');
+
+          let resetCopied;
+          button.addEventListener('click', async (event) => {
+            event.stopImmediatePropagation();
+            clearTimeout(resetCopied);
+            button.textContent = 'copy';
+
+            try {
+              await navigator.clipboard.writeText(code.textContent);
+              button.textContent = 'copied!';
+              resetCopied = setTimeout(() => { button.textContent = 'copy'; }, 2000);
+            } catch {
+              // Keep the copy icon unchanged when clipboard access is denied.
+            }
+          }, { capture: true });
+        }
+
+        const updateCopiedState = () => {
+          const copied = button.textContent.trim() === 'copied!';
+          button.toggleAttribute('data-copied', copied);
+          button.setAttribute('aria-label', copied ? 'Copied' : 'Copy code');
+        };
+
+        updateCopiedState();
+        new MutationObserver(updateCopiedState).observe(button, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      });
+    };
+
+    initializeCopyButtons();
+    new MutationObserver(initializeCopyButtons).observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    document.querySelectorAll('.footnote-ref, .footnote-backref').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+        if (!target) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        target.scrollIntoView();
+        history.pushState(null, '', link.hash);
+      });
+    });
+  })();
+</script>
+
 {{- if .HasShortcode "mermaid" -}}
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>
@@ -16,39 +99,27 @@
       diagram.dataset.mermaidSource = diagram.innerHTML.trim();
     });
 
-    const palette = () => root.dataset.theme === 'dark'
-      ? {
-          background: '#191724',
-          primaryColor: '#26233a',
-          primaryTextColor: '#e0def4',
-          primaryBorderColor: '#c4a7e7',
-          secondaryColor: '#1f1d2e',
-          tertiaryColor: '#21202e',
-          lineColor: '#908caa',
-          textColor: '#e0def4',
-          mainBkg: '#26233a',
-          nodeBorder: '#c4a7e7',
-          clusterBkg: '#1f1d2e',
-          clusterBorder: '#393552',
-          edgeLabelBackground: '#191724',
-          titleColor: '#e0def4'
-        }
-      : {
-          background: '#faf4ed',
-          primaryColor: '#f2e9e1',
-          primaryTextColor: '#575279',
-          primaryBorderColor: '#907aa9',
-          secondaryColor: '#fffaf3',
-          tertiaryColor: '#f4ede8',
-          lineColor: '#797593',
-          textColor: '#575279',
-          mainBkg: '#f2e9e1',
-          nodeBorder: '#907aa9',
-          clusterBkg: '#fffaf3',
-          clusterBorder: '#dfdad9',
-          edgeLabelBackground: '#faf4ed',
-          titleColor: '#575279'
-        };
+    const palette = () => {
+      const style = getComputedStyle(root);
+      const colour = (role) => style.getPropertyValue(`--color-${role}`).trim();
+      return {
+        darkMode: root.dataset.theme === 'dark',
+        background: colour('base-100'),
+        primaryColor: colour('base-200'),
+        primaryTextColor: colour('base-content'),
+        primaryBorderColor: colour('primary'),
+        secondaryColor: colour('base-200'),
+        tertiaryColor: colour('highlight-low'),
+        lineColor: colour('subtle'),
+        textColor: colour('base-content'),
+        mainBkg: colour('base-200'),
+        nodeBorder: colour('primary'),
+        clusterBkg: colour('base-200'),
+        clusterBorder: colour('highlight-low'),
+        edgeLabelBackground: colour('base-100'),
+        titleColor: colour('base-content')
+      };
+    };
 
     let render = Promise.resolve();
 
@@ -81,7 +152,7 @@
 
     new MutationObserver(renderDiagrams).observe(root, {
       attributes: true,
-      attributeFilter: ['data-theme']
+      attributeFilter: ['data-theme', 'data-season']
     });
   })();
 </script>

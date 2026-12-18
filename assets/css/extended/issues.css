@@ -35,11 +35,7 @@
   flex: 0 0 auto;
   width: 14px;
   height: calc(1em * var(--gh-issue-line));
-  fill: #1a7f37;
-}
-
-.dark .gh-issue-icon {
-  fill: #3fb950;
+  fill: var(--color-success);
 }
 
 .gh-issue-title {

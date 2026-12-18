@@ -1,0 +1,61 @@
+{{- define "main" }}
+{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
+{{- $paginator := .Paginate $pages.ByDate.Reverse }}
+
+<section class="home-section home-posts" aria-label="Read my stuff">
+  {{- range $paginator.Pages }}
+  <article class="post-entry">
+    {{- if and (not (.Param "hideMeta")) (not .Date.IsZero) }}
+    <div class="entry-footer">
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}" title="{{ .Date }}">
+        {{- .Date | time.Format (default ":date_long" site.Params.DateFormat) -}}
+      </time>
+    </div>
+    {{- end }}
+    <header class="entry-header">
+      <h2 class="entry-hint-parent">
+        {{- .Title }}
+        {{- if .Draft }}<span class="entry-hint" title="Draft">[draft]</span>{{ end -}}
+      </h2>
+    </header>
+    {{- if ne (.Param "hideSummary") true }}
+    {{- with .Params.homePreview }}
+    <div class="entry-content">
+      <p>{{ . | markdownify }}</p>
+    </div>
+    {{- end }}
+    {{- end }}
+    {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
+    {{- if and .Params.cover.listImage (not $isHidden) }}
+    <figure class="entry-cover">
+      <img loading="lazy" src="{{ .Params.cover.listImage | absURL }}" alt="{{ .Params.cover.alt }}">
+    </figure>
+    {{- else }}
+    {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
+    {{- end }}
+    <a class="entry-link" aria-label="post link to {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+  </article>
+  {{- end }}
+
+  {{- if gt $paginator.TotalPages 1 }}
+  <footer class="page-footer">
+    <nav class="pagination">
+      {{- if $paginator.HasPrev }}
+      <a class="prev" href="{{ $paginator.Prev.URL | absURL }}">
+        «&nbsp;{{ i18n "prev_page" }}&nbsp;
+        {{- if .Param "ShowPageNums" }}{{ sub $paginator.PageNumber 1 }}/{{ $paginator.TotalPages }}{{ end }}
+      </a>
+      {{- end }}
+      {{- if $paginator.HasNext }}
+      <a class="next" href="{{ $paginator.Next.URL | absURL }}">
+        {{- i18n "next_page" }}&nbsp;
+        {{- if .Param "ShowPageNums" }}{{ add 1 $paginator.PageNumber }}/{{ $paginator.TotalPages }}{{ end }}&nbsp;»
+      </a>
+      {{- end }}
+    </nav>
+  </footer>
+  {{- end }}
+</section>
+
+{{- end }}

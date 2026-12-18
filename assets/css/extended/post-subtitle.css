@@ -1,0 +1,7 @@
+.post-single .post-description {
+  color: var(--secondary);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: left;
+}
