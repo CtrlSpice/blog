@@ -1,0 +1,15 @@
+{{- $summary := .Get "summary" | default "How Clean-45, Reconciled-51, and Stock-51 differ" -}}
+{{- $open := .Get "open" | default false -}}
+{{- $body := strings.TrimSpace .Inner -}}
+<details class="score-tabs__note"{{ if $open }} open{{ end }}>
+  <summary>
+    <span class="score-tabs__note-title">{{ .Page.RenderString $summary }}</span>
+    <span class="score-tabs__toggle" aria-hidden="true">
+      <span class="score-tabs__show-more">Note</span>
+      <span class="score-tabs__show-less">Hide</span>
+    </span>
+  </summary>
+  <div class="score-tabs__note-body">
+    {{ .Page.RenderString (dict "display" "block") $body }}
+  </div>
+</details>
