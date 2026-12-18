@@ -1,0 +1,11 @@
+{{- $diagram := diagrams.Goat (trim .Inner "\r\n") -}}
+{{- $alt := .Attributes.alt | default "" -}}
+{{- $caption := .Attributes.caption | default "" -}}
+<figure class="goat-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{ $diagram.Width }} {{ $diagram.Height }}" width="{{ $diagram.Width }}" height="{{ $diagram.Height }}" class="goat-diagram__svg"{{ with $alt }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}>
+    {{ $diagram.Inner }}
+  </svg>
+  {{- with $caption }}
+  <figcaption class="goat-diagram__caption">{{ $.Page.RenderString . }}</figcaption>
+  {{- end }}
+</figure>

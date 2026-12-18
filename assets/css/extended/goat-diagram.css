@@ -1,0 +1,62 @@
+/* GoAT ASCII-to-SVG flow diagrams, using Madoromi seasonal tokens with
+   PaperMod fallbacks until the seasonal theme merges. */
+
+.post-content .goat-diagram {
+  --goat-surface: var(--color-base-200, var(--entry));
+  --goat-border: var(--color-highlight-low, var(--border));
+  --goat-text: var(--color-base-content, var(--content));
+  --goat-subtle: var(--color-subtle, var(--secondary));
+  --goat-stroke: color-mix(in srgb, var(--goat-text) 56%, transparent);
+
+  margin: var(--content-gap) 0;
+  padding: 0.9rem 1rem;
+  color: var(--goat-text);
+  background: var(--goat-surface);
+  border: 1px solid var(--goat-border);
+  border-radius: 10px;
+}
+
+.post-content .goat-diagram__svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-size: 13.33px;
+}
+
+.post-content .goat-diagram__svg path,
+.post-content .goat-diagram__svg line,
+.post-content .goat-diagram__svg rect,
+.post-content .goat-diagram__svg circle,
+.post-content .goat-diagram__svg polygon {
+  stroke: var(--goat-stroke);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.post-content .goat-diagram__svg polygon,
+.post-content .goat-diagram__svg circle {
+  fill: var(--goat-stroke);
+}
+
+.post-content .goat-diagram__svg text {
+  font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  fill: var(--goat-text);
+  stroke: none;
+}
+
+.post-content .goat-diagram__caption {
+  margin: 0.75rem 0 0;
+  color: var(--goat-subtle);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .post-content .goat-diagram {
+    padding: 0.75rem 0.65rem;
+    overflow-x: auto;
+  }
+}

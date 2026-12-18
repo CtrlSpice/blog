@@ -33,18 +33,31 @@ Spoiler: across 11 matched model-and-effort runs, `otel-desktop-viewer` used 20%
 
 ## What is o11y-bench?
 
-1. What it tests:
-   - 1a. Simulated microservice incident telemetry (traces, metrics, and logs) across 64 observability tasks.
-   - 1b. 51 of those tasks test shared telemetry investigations, run 3 times each (`k = 3`).
-2. How you run it:
-   - 2a. Driven by Harbor (an open-source eval runner that spins up each task container) running OpenCode as the coding agent against either Grafana's five-service stack (`Grafana`, `Prometheus`, `Loki`, `Tempo`, `mcp-grafana`) or `otel-desktop-viewer` backed by one pre-imported DuckDB file.
-   - 2b. Grades every attempt automatically against known ground truth, and imports straight into `otel-desktop-viewer` in one CLI command (`otel-desktop-viewer evals import ...`).
+`o11y-bench` loads simulated microservice incident telemetry (traces, metrics, and logs) and tests coding agents across [64 observability tasks](https://o11ybench.ai/tasks/).
+Of those 64 tasks, 51 are telemetry investigations that ask for concrete facts from the data, such as a root cause, an error rate, or a slow service path.
+I omitted the other 13 tasks because they test Grafana-specific product features (`7` dashboard-building tasks and `6` Grafana API tasks like listing datasources or editing saved panels) that aren't relevant to `otel-desktop-viewer`.
+To keep the sets identical, I sliced Grafana's published leaderboard runs to the exact same 51 tasks, with each task run 3 times (`k = 3`).
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
 - **`k = 3`:** Every task runs 3 times (`51` tasks, `153` total attempts).
 - **`Pass@1`:** Share of all attempts that pass (`102 / 153 = 66.7%`).
 - **`Pass^3`:** Share of tasks where **all 3** attempts pass. Pass twice and fail once, and that task scores `0`, so a lucky run cannot hide flakiness.
 {{< /lulu-note >}}
+
+`o11y-bench` runs on [Harbor](https://harborframework.com), an open-source benchmark runner.
+For each attempt, Harbor launches a fresh Docker container, runs [OpenCode](https://opencode.ai) against either Grafana's five-service stack or `otel-desktop-viewer` (backed by one DuckDB file), and hands the final answer to the grader:
+
+```goat {alt="Horizontal flow diagram: Harbor drives OpenCode, which branches to either Grafana's 5 services or otel-desktop-viewer, then passes the answer to the Grader."}
+                                 .-----------------------.
+                             .-->| Grafana (5 services)  |--.
+.--------.    .----------.   |   '-----------------------'  |    .--------.
+| Harbor |--->| OpenCode |---+                              +--->| Grader |
+'--------'    '----------'   |   .-----------------------.  |    '--------'
+                             '-->|  otel-desktop-viewer  |--'
+                                 '-----------------------'
+```
+
+Harbor writes every tool call, token count, and grade to a local job folder, and I pull the whole run straight into `otel-desktop-viewer` with one command (`otel-desktop-viewer import ./harbor-job`).
 
 ## From Harbor to otel-desktop-viewer
 
