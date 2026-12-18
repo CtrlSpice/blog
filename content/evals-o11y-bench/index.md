@@ -38,9 +38,9 @@ Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-fo
 Credit where it's due: this benchmark slaps, loading simulated microservice telemetry across [64 observability tasks](https://o11ybench.ai/tasks/).
 Grafana ate and left no crumbs.
 
-Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`: real telemetry investigations like finding a root cause, an error rate, or a slow service path.
-I ran those 51 and skipped the other 13, which test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
-To keep the comparison identical, I filtered Grafana's published leaderboard to those same 51 tasks, run 3 times each (`k = 3`).
+Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`: telemetry investigations like finding a root cause, an error rate, or a slow service path.
+I skipped the other 13, which test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
+I ran those 51 tasks 3 times each (k = 3), and pulled the matching 51 tasks out of Grafana's raw dataset so both sides are scored on the exact same questions.
 Six of those 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks for the headline pass rates.
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
