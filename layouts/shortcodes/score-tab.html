@@ -1,0 +1,12 @@
+{{- $label := .Get "label" | default "Score" -}}
+{{- $note := .Get "note" | default "" -}}
+{{- $body := strings.TrimSpace .Inner -}}
+<section class="score-tabs__panel">
+  <h4 class="score-tabs__heading">{{ $label }}</h4>
+  {{- with $note }}
+  <p class="score-tabs__note-line">{{ $.Page.RenderString . }}</p>
+  {{- end }}
+  <div class="score-tabs__table-wrap">
+    {{ .Page.RenderString (dict "display" "block") $body }}
+  </div>
+</section>

@@ -1,0 +1,15 @@
+{{- $diagram := diagrams.Goat (trim .Inner "\r\n") -}}
+{{- $alt := .Attributes.alt | default "" -}}
+{{- $caption := .Attributes.caption | default "" -}}
+{{- $vbX := -4 -}}
+{{- $vbY := -4 -}}
+{{- $vbW := add $diagram.Width 8 -}}
+{{- $vbH := add $diagram.Height 8 -}}
+<figure class="goat-diagram">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="{{ $vbX }} {{ $vbY }} {{ $vbW }} {{ $vbH }}" width="{{ $vbW }}" height="{{ $vbH }}" class="goat-diagram__svg"{{ with $alt }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}>
+    {{ partial "goat-svg.html" $diagram | safeHTML }}
+  </svg>
+  {{- with $caption }}
+  <figcaption class="goat-diagram__caption">{{ $.Page.RenderString . }}</figcaption>
+  {{- end }}
+</figure>

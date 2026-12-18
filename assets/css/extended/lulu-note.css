@@ -1,0 +1,267 @@
+/* Classic textbook callout box accompanied by Lulu, using Madoromi tokens
+   with PaperMod fallbacks until the seasonal theme merges. */
+
+.post-content .lulu-note {
+  --lulu-info: var(--color-info, #1e5d88);
+  --lulu-surface: var(--color-base-200, var(--entry));
+  --lulu-canvas: var(--color-base-100, var(--theme));
+  --lulu-border: var(--color-highlight-low, var(--border));
+  --lulu-text: var(--color-base-content, var(--content));
+  --lulu-subtle: var(--color-subtle, var(--secondary));
+  --lulu-frame-border: color-mix(in srgb, var(--lulu-info) 30%, var(--lulu-border));
+  --lulu-rule: color-mix(in srgb, var(--lulu-info) 22%, var(--lulu-border));
+  --lulu-header-bg: color-mix(in srgb, var(--lulu-info) 10%, var(--lulu-surface));
+  --lulu-body-bg: color-mix(in srgb, var(--lulu-info) 3.5%, var(--lulu-canvas));
+
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+  margin: calc(var(--content-gap) * 1.2) 0;
+  color: var(--lulu-text);
+  font-family: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='dark'] .post-content .lulu-note {
+  --lulu-info: var(--color-info, #68a5d5);
+  --lulu-header-bg: color-mix(in srgb, var(--lulu-info) 12%, var(--lulu-surface));
+  --lulu-body-bg: color-mix(in srgb, var(--lulu-info) 4%, var(--lulu-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .post-content .lulu-note {
+    --lulu-info: var(--color-info, #68a5d5);
+    --lulu-header-bg: color-mix(in srgb, var(--lulu-info) 12%, var(--lulu-surface));
+    --lulu-body-bg: color-mix(in srgb, var(--lulu-info) 4%, var(--lulu-surface));
+    --lulu-code-bg: color-mix(in srgb, var(--lulu-info) 18%, var(--lulu-surface));
+  }
+}
+
+.post-content .lulu-note > :is(.lulu-note__media, .lulu-note__sprite) {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+}
+
+.post-content .lulu-note:has(.lulu-note__header) > :is(.lulu-note__media, .lulu-note__sprite) {
+  grid-row: 1 / span 2;
+}
+
+.post-content .lulu-note__media {
+  display: block;
+  margin: 0;
+  line-height: 0;
+}
+
+.post-content .lulu-note__sprite {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+  user-select: none;
+}
+
+.post-content .lulu-note__header {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0.68rem 1.15rem;
+  background: var(--lulu-header-bg);
+  border: 1px solid var(--lulu-frame-border);
+  border-bottom: 1px solid var(--lulu-rule);
+  border-radius: var(--radius, 8px) var(--radius, 8px) 0 0;
+}
+
+.post-content .lulu-note__header::before,
+.post-content .lulu-note:not(:has(.lulu-note__header)) .lulu-note__body::before {
+  content: "";
+  position: absolute;
+  left: -5.5px;
+  top: 1.08rem;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  background: var(--lulu-header-bg);
+  border-left: 1px solid var(--lulu-frame-border);
+  border-bottom: 1px solid var(--lulu-frame-border);
+  transform: rotate(45deg);
+}
+
+.post-content .lulu-note:not(:has(.lulu-note__header)) .lulu-note__body::before {
+  top: 1.15rem;
+  background: var(--lulu-body-bg);
+}
+
+.post-content .lulu-note__label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--lulu-info);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.post-content .lulu-note__title {
+  margin: 0;
+  color: var(--lulu-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.post-content .lulu-note__body {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0.85rem 1.15rem 0.95rem;
+  color: var(--lulu-text);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  background: var(--lulu-body-bg);
+  border: 1px solid var(--lulu-frame-border);
+  border-radius: var(--radius, 8px);
+}
+
+.post-content .lulu-note__header ~ .lulu-note__body {
+  grid-row: 2;
+  border-top: 0;
+  border-radius: 0 0 var(--radius, 8px) var(--radius, 8px);
+}
+
+.post-content .lulu-note__body > :first-child {
+  margin-top: 0;
+}
+
+.post-content .lulu-note__body > :last-child {
+  margin-bottom: 0;
+}
+
+.post-content .lulu-note__body p:not(:last-child),
+.post-content .lulu-note__body ul:not(:last-child),
+.post-content .lulu-note__body ol:not(:last-child) {
+  margin-bottom: 0.6rem;
+}
+
+.post-content .lulu-note__body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-content .lulu-note__body ol {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.post-content .lulu-note__body li {
+  position: relative;
+  margin: 0;
+}
+
+.post-content .lulu-note__body ul > li {
+  padding-inline-start: 0.95rem;
+}
+
+.post-content .lulu-note__body ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.05rem;
+  top: 0.59em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lulu-info);
+  opacity: 0.85;
+}
+
+.post-content .lulu-note__body ul > li + li {
+  margin-top: 0.55rem;
+}
+
+.post-content .lulu-note__body ol > li + li {
+  margin-top: 0.35rem;
+}
+
+.post-content .lulu-note__body li > p {
+  margin: 0;
+}
+
+.post-content .lulu-note :not(pre) > code {
+  white-space: nowrap;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.92em;
+}
+
+@media (max-width: 560px) {
+  .post-content .lulu-note:has(.lulu-note__header) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    background: var(--lulu-body-bg);
+    border: 1px solid var(--lulu-frame-border);
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+  }
+
+  .post-content .lulu-note:has(.lulu-note__header) > :is(.lulu-note__media, .lulu-note__sprite) {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: end;
+    padding: 0.52rem 0 0 0.95rem;
+    background: var(--lulu-header-bg);
+    border-bottom: 1px solid var(--lulu-rule);
+  }
+
+  /* Tuck the sprite's 6px bottom padding under the divider so Lulu's paws sit on the rule. */
+  .post-content .lulu-note:has(.lulu-note__header) .lulu-note__sprite {
+    margin-bottom: -6px;
+  }
+
+  .post-content .lulu-note:has(.lulu-note__header) .lulu-note__header {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.65rem 1rem 0.65rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--lulu-rule);
+    border-radius: 0;
+  }
+
+  .post-content .lulu-note:has(.lulu-note__header) .lulu-note__header::before {
+    display: none;
+  }
+
+  .post-content .lulu-note:has(.lulu-note__header) .lulu-note__body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0.85rem 1rem 0.95rem;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .post-content .lulu-note:not(:has(.lulu-note__header)) {
+    grid-template-columns: 56px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+
+  .post-content .lulu-note:not(:has(.lulu-note__header)) .lulu-note__sprite {
+    width: 56px;
+    height: 56px;
+  }
+}
