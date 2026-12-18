@@ -26,20 +26,21 @@ With [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
-Pass rates were comparable on both stacks.
+Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%), with comparable pass rates on both stacks.
+
 Except Gemma 4 31B.
 Little Gemma chose violence.
 
 ## What on earth is an o11y-bench?
 
-It's an [open-source observability benchmark](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) from Grafana.
-Each run loads simulated microservice telemetry and tests how well coding agents investigate incidents across [64 tasks](https://o11ybench.ai/tasks/).
+It's an open-source observability [benchmark](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) from Grafana.
 Credit where it's due: this benchmark slaps.
 Grafana ate and left no crumbs.
 
+The suite pairs simulated microservice telemetry with [64 tasks](https://o11ybench.ai/tasks/).
+A coding agent investigates the data to figure out what broke, which service slowed down, or what the error rate was.
+
 Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`.
-They ask the agent to figure out what broke, which service slowed down, or what the error rate was.
 I skipped the other 13, which test Grafana-specific features like building dashboards and managing datasources.
 Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 
@@ -52,7 +53,7 @@ Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 ### Alright, so what is Harbor?
 
 [Harbor](https://harborframework.com) is an open-source test runner for AI agents.
-Grafana used it for `o11y-bench`, so I did too, though `otel-desktop-viewer` also supports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
+Grafana used it for `o11y-bench`, so I did too.
 Each time a task runs, Harbor spins up a fresh Docker container, hands the question to the [OpenCode](https://opencode.ai) coding agent, and sends the final answer to the grader:
 
 ```goat {alt="Horizontal flow diagram: Harbor (eval runner) drives OpenCode (coding agent), which branches to either Grafana stack (Prometheus, Loki, Tempo, Grafana, mcp-grafana) or otel-desktop-viewer (a very good duck), then merges into Grader (Haiku 5.5 + rubric)."}
@@ -83,7 +84,7 @@ otel-desktop-viewer import ./harbor-job
    - 1b. Comparing 18 of your own runs beside Grafana's published leaderboard means bouncing between folders, scripts, and web tables.
 2. What changes once you import those same runs into `otel-desktop-viewer`:
    - 2a. Side-by-side comparison across both stacks in one workspace (Pareto scatter, Compare tree, folded retry loops, and `Tokens per step` curves).
-   - 2b. Unlike `harbor view`, `otel-desktop-viewer` reads Harbor, Inspect AI, Promptfoo, Parquet, and JSON/JSONL right next to your telemetry.
+   - 2b. End of side-by-side: note that while we used Harbor to match Grafana, `otel-desktop-viewer` also supports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
 
 ## How otel-desktop-viewer held up on o11y-bench
 
