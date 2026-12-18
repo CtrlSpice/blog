@@ -26,11 +26,10 @@ With [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler (across 11 matched model runs):
-
-- Agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
-- Pass rates were comparable across both stacks.
-- Except Gemma 4 31B. Little Gemma chose violence.
+Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
+Pass rates were comparable on both stacks.
+Except Gemma 4 31B.
+Little Gemma chose violence.
 
 ## What on earth is an o11y-bench?
 
@@ -41,9 +40,8 @@ Grafana ate and left no crumbs.
 
 Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`.
 They ask the agent to figure out what broke, which service slowed down, or what the error rate was.
-I skipped the other 13, which test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
-I ran those 51 tasks 3 times each (k = 3), and pulled the matching 51 tasks out of Grafana's raw dataset so both sides are scored on the exact same questions.
-Six of those 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks for the headline pass rates.
+I skipped the other 13, which test Grafana-specific features like building dashboards and managing datasources.
+Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
 - **k = 3:** Every task runs 3 times. Across 51 tasks, that is 153 attempts.
@@ -51,8 +49,11 @@ Six of those 51 tasks hit Prometheus or Tempo math differences that I break down
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
 {{< /lulu-note >}}
 
-`o11y-bench` runs on [Harbor](https://harborframework.com), an open-source benchmark runner.
-For each attempt, Harbor launches a fresh Docker container and runs the [OpenCode](https://opencode.ai) coding agent against either Grafana's five-service stack (via `mcp-grafana`) or `otel-desktop-viewer` (one DuckDB file queried via CLI and SQL), then passes the agent's final answer to the grader:
+### Alright, so what is Harbor?
+
+[Harbor](https://harborframework.com) is an open-source test runner for AI agents.
+Grafana used it for `o11y-bench`, so I did too, though `otel-desktop-viewer` also supports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
+Each time a task runs, Harbor spins up a fresh Docker container, hands the question to the [OpenCode](https://opencode.ai) coding agent, and sends the final answer to the grader:
 
 ```goat {alt="Horizontal flow diagram: Harbor (eval runner) drives OpenCode (coding agent), which branches to either Grafana stack (Prometheus, Loki, Tempo, Grafana, mcp-grafana) or otel-desktop-viewer (a very good duck), then merges into Grader (Haiku 5.5 + rubric)."}
                                              .---------------------------.
@@ -69,7 +70,11 @@ For each attempt, Harbor launches a fresh Docker container and runs the [OpenCod
 ```
 
 Harbor writes every tool call, token count, and grade to a local folder.
-One command pulls the whole run into `otel-desktop-viewer`: `otel-desktop-viewer import ./harbor-job`.
+One command pulls the whole run into `otel-desktop-viewer`:
+
+```sh
+otel-desktop-viewer import ./harbor-job
+```
 
 ## From Harbor to otel-desktop-viewer
 
@@ -78,11 +83,12 @@ One command pulls the whole run into `otel-desktop-viewer`: `otel-desktop-viewer
    - 1b. Comparing 18 of your own runs beside Grafana's published leaderboard means bouncing between folders, scripts, and web tables.
 2. What changes once you import those same runs into `otel-desktop-viewer`:
    - 2a. Side-by-side comparison across both stacks in one workspace (Pareto scatter, Compare tree, folded retry loops, and `Tokens per step` curves).
-   - 2b. Unlike `harbor view`, `otel-desktop-viewer` reads Harbor, Promptfoo, Inspect AI, and CSV/JSONL right next to your traces, metrics, and logs.
+   - 2b. Unlike `harbor view`, `otel-desktop-viewer` reads Harbor, Inspect AI, Promptfoo, Parquet, and JSON/JSONL right next to your telemetry.
 
 ## How otel-desktop-viewer held up on o11y-bench
 
 Across the 7 models tested at matched thinking effort on both stacks (11 exact pairs total), `otel-desktop-viewer` matched or beat Grafana on Clean-45 pass rates for most pairs while cutting tokens per trial by 20% to 75%.
+Six of the 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks (Clean-45) for the headline pass rates.
 
 {{< score-tabs id="twins-comparison" label="Exact model pair comparison across scoring views" paired=true effortMode="pair" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:high" topLabel="otel-desktop-viewer" bottomLabel="Grafana" caption="Cross-stack tables compare tokens per trial instead of dollars because API prices rose between Grafana's runs and mine, inference providers differ, and several Grafana runs have no recorded cost." >}}
 {{< score-tab label="Clean-45" note="45 shared tasks with no Prometheus or Tempo rate-math conflict (135 attempts per run)." >}}
@@ -266,7 +272,7 @@ Across the 7 models tested at matched thinking effort on both stacks (11 exact p
 
 1. What I kept vs skipped:
    - 1a. Kept all 51 shared telemetry tasks (none of which ask for PromQL, LogQL, or TraceQL).
-   - 1b. Skipped the 13 Grafana-only dashboard and API tasks.
+   - 1b. Skipped the 13 Grafana-only tasks (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
 2. Prompt parity:
    - 2a. Same scenario-clock system prompt.
    - 2b. No spoon-fed CLI flags, just `--help` and the shipped `SKILL.md`.
