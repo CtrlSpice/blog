@@ -26,16 +26,21 @@ Audience:
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
-Pass rates on the 45 clean tasks split straight down the middle: five pairs within 5 points, three for my viewer, and three for Grafana.
+Spoiler across 11 matched model runs:
+
+- Agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%).
+- Pass rates were comparable across both stacks.
+- Except Gemma 4 31B. Little Gemma chose violence.
 
 ## What is o11y-bench?
 
 Grafana [built o11y-bench](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) to measure how well coding agents investigate incidents across Grafana, Prometheus, Loki, Tempo, and `mcp-grafana`.
-It loads simulated microservice telemetry and tests agents across [64 observability tasks](https://o11ybench.ai/tasks/).
-51 of those 64 tasks are telemetry investigations that ask for facts from the data, like a root cause, an error rate, or a slow service path.
-I dropped the other 13 because they test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels) that aren't relevant to `otel-desktop-viewer`.
-To keep the comparison identical, I filtered Grafana's published leaderboard to the same 51 tasks, run 3 times each (`k = 3`).
+Credit where it's due: this benchmark slaps, loading simulated microservice telemetry across [64 observability tasks](https://o11ybench.ai/tasks/).
+Grafana ate and left no crumbs.
+
+Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`: real telemetry investigations like finding a root cause, an error rate, or a slow service path.
+I ran those 51 and skipped the other 13, which test Grafana-specific features (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
+To keep the comparison identical, I filtered Grafana's published leaderboard to those same 51 tasks, run 3 times each (`k = 3`).
 Six of those 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks for the headline pass rates.
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
@@ -47,14 +52,18 @@ Six of those 51 tasks hit Prometheus or Tempo math differences that I break down
 `o11y-bench` runs on [Harbor](https://harborframework.com), an open-source benchmark runner.
 For each attempt, Harbor launches a fresh Docker container and runs the [OpenCode](https://opencode.ai) coding agent against either Grafana's five-service stack (via `mcp-grafana`) or `otel-desktop-viewer` (one DuckDB file queried via CLI and SQL), then passes the agent's final answer to the grader:
 
-```goat {alt="Horizontal flow diagram: Harbor drives OpenCode, which branches to either Grafana's 5 services or otel-desktop-viewer, then passes the answer to the Grader."}
-                                 .-----------------------.
-                             .-->| Grafana (5 services)  |--.
-.--------.    .----------.   |   '-----------------------'  |    .--------.
-| Harbor |--->| OpenCode |---+                              +--->| Grader |
-'--------'    '----------'   |   .-----------------------.  |    '--------'
-                             '-->|  otel-desktop-viewer  |--'
-                                 '-----------------------'
+```goat {alt="Horizontal flow diagram: Harbor (eval runner) drives OpenCode (coding agent), which branches to either Grafana stack (Prometheus, Loki, Tempo, Grafana, mcp-grafana) or otel-desktop-viewer (a very good duck), then merges into Grader (Haiku 5.5 + rubric)."}
+                                             .---------------------------.
+                                             |       Grafana stack       |
+                                         .-->| (Prometheus, Loki, Tempo, |---.
+.---------------.   .----------------.   |   |   Grafana, mcp-grafana)   |   |   .----------------------.
+|    Harbor     |   |    OpenCode    |   |   '---------------------------'   |   |        Grader        |
+|               |-->|                |---+                                   +-->|                      |
+| (eval runner) |   | (coding agent) |   |   .---------------------------.   |   | (Haiku 5.5 + rubric) |
+'---------------'   '----------------'   |   |    otel-desktop-viewer    |   |   '----------------------'
+                                         '-->|                           |---'
+                                             |    (a very good duck)     |
+                                             '---------------------------'
 ```
 
 Harbor writes every tool call, token count, and grade to a local folder.

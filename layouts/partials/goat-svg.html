@@ -1,0 +1,771 @@
+{{- /*
+  Upgrade GoAT's raw SVG primitives at build time:
+  - Closed axis-aligned boxes -> <rect class="goat-diagram__box" rx="8" ry="8" />
+  - Connector L-elbows -> smooth quadratic curves; T-junctions stay crisp
+  - Polygon arrowheads -> Hugeicons ArrowRight01Icon carets with extended shafts
+  - Per-character <text> atoms -> grouped lines, centered inside boxes, muted parentheticals
+*/ -}}
+{{- $raw := .Inner -}}
+{{- $lines := split $raw "\n" -}}
+
+{{- $gOpen := "" -}}
+{{- $gClose := "" -}}
+{{- $hSegs := slice -}}
+{{- $vSegs := slice -}}
+{{- $arrows := slice -}}
+{{- $atoms := slice -}}
+{{- $passthrough := slice -}}
+
+{{- range $lines -}}
+  {{- $line := trim . "\r\n\t " -}}
+  {{- if eq $line "" -}}
+  {{- else if hasPrefix $line "<g " -}}
+    {{- $gOpen = $line -}}
+  {{- else if eq $line "</g>" -}}
+    {{- $gClose = $line -}}
+  {{- else if hasPrefix $line "<path " -}}
+    {{- $m := findRESubmatch `^<path\s+d=['"]M\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\s+L\s*(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)['"][^>]*>.*</path>$` $line -}}
+    {{- if $m -}}
+      {{- $row := index $m 0 -}}
+      {{- $x1 := float (index $row 1) -}}
+      {{- $y1 := float (index $row 2) -}}
+      {{- $x2 := float (index $row 3) -}}
+      {{- $y2 := float (index $row 4) -}}
+      {{- if and (lt (math.Abs (sub $y1 $y2)) 0.01) (ge (math.Abs (sub $x1 $x2)) 0.01) -}}
+        {{- $hSegs = $hSegs | append (dict "y" $y1 "x1" (math.Min $x1 $x2) "x2" (math.Max $x1 $x2) "sortKey" (printf "%012.3f_%012.3f" (add $y1 10000.0) (add (math.Min $x1 $x2) 10000.0))) -}}
+      {{- else if and (lt (math.Abs (sub $x1 $x2)) 0.01) (ge (math.Abs (sub $y1 $y2)) 0.01) -}}
+        {{- $vSegs = $vSegs | append (dict "x" $x1 "y1" (math.Min $y1 $y2) "y2" (math.Max $y1 $y2) "sortKey" (printf "%012.3f_%012.3f" (add $x1 10000.0) (add (math.Min $y1 $y2) 10000.0))) -}}
+      {{- else -}}
+        {{- $passthrough = $passthrough | append $line -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $passthrough = $passthrough | append $line -}}
+    {{- end -}}
+  {{- else if hasPrefix $line "<polygon " -}}
+    {{- $m := findRESubmatch `^<polygon\s+points=['"](-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\s+[^'"]+['"][^>]*transform=['"]rotate\((-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)\)['"][^>]*>.*</polygon>$` $line -}}
+    {{- if $m -}}
+      {{- $row := index $m 0 -}}
+      {{- $p0x := float (index $row 1) -}}
+      {{- $p0y := float (index $row 2) -}}
+      {{- $degRaw := int (math.Round (float (index $row 3))) -}}
+      {{- $deg := mod (add (mod $degRaw 360) 360) 360 -}}
+      {{- $cx := float (index $row 4) -}}
+      {{- $cy := float (index $row 5) -}}
+      {{- if or (eq $deg 0) (eq $deg 90) (eq $deg 180) (eq $deg 270) -}}
+        {{- $dx := sub $p0x $cx -}}
+        {{- $dy := sub $p0y $cy -}}
+        {{- $tipX := $cx -}}
+        {{- $tipY := $cy -}}
+        {{- $stemX := $cx -}}
+        {{- $stemY := $cy -}}
+        {{- $axis := "H" -}}
+        {{- if eq $deg 0 -}}
+          {{- $tipX = add $cx $dx -}}
+          {{- $tipY = add $cy $dy -}}
+          {{- $stemX = sub $tipX 8.0 -}}
+          {{- $stemY = $tipY -}}
+          {{- $axis = "H" -}}
+        {{- else if eq $deg 90 -}}
+          {{- $tipX = sub $cx $dy -}}
+          {{- $tipY = add $cy $dx -}}
+          {{- $stemX = $tipX -}}
+          {{- $stemY = sub $tipY 8.0 -}}
+          {{- $axis = "V" -}}
+        {{- else if eq $deg 180 -}}
+          {{- $tipX = sub $cx $dx -}}
+          {{- $tipY = sub $cy $dy -}}
+          {{- $stemX = add $tipX 8.0 -}}
+          {{- $stemY = $tipY -}}
+          {{- $axis = "H" -}}
+        {{- else if eq $deg 270 -}}
+          {{- $tipX = add $cx $dy -}}
+          {{- $tipY = sub $cy $dx -}}
+          {{- $stemX = $tipX -}}
+          {{- $stemY = add $tipY 8.0 -}}
+          {{- $axis = "V" -}}
+        {{- end -}}
+        {{- $arrows = $arrows | append (dict "tipX" $tipX "tipY" $tipY "stemX" $stemX "stemY" $stemY "cx" $cx "cy" $cy "deg" $deg "axis" $axis) -}}
+      {{- else -}}
+        {{- $passthrough = $passthrough | append $line -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $passthrough = $passthrough | append $line -}}
+    {{- end -}}
+  {{- else if hasPrefix $line "<text " -}}
+    {{- $m := findRESubmatch `^<text[^>]*\sx=['"](-?\d+(?:\.\d+)?)['"][^>]*\sy=['"](-?\d+(?:\.\d+)?)['"][^>]*>(.*)</text>$` $line -}}
+    {{- if $m -}}
+      {{- $row := index $m 0 -}}
+      {{- $x := float (index $row 1) -}}
+      {{- $y := float (index $row 2) -}}
+      {{- $ch := htmlUnescape (index $row 3) -}}
+      {{- $atoms = $atoms | append (dict "x" $x "y" $y "ch" $ch "sortKey" (printf "%012.3f_%012.3f" (add $y 10000.0) (add $x 10000.0))) -}}
+    {{- else -}}
+      {{- $passthrough = $passthrough | append $line -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $passthrough = $passthrough | append $line -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 1. Merge collinear touching H and V segments */ -}}
+{{- $hMerged := slice -}}
+{{- range (sort $hSegs "sortKey" "asc") -}}
+  {{- $cur := . -}}
+  {{- $n := len $hMerged -}}
+  {{- if gt $n 0 -}}
+    {{- $last := index $hMerged (sub $n 1) -}}
+    {{- if and (lt (math.Abs (sub $cur.y $last.y)) 0.01) (le $cur.x1 (add $last.x2 0.01)) -}}
+      {{- $merged := dict "y" $last.y "x1" $last.x1 "x2" (math.Max $last.x2 $cur.x2) -}}
+      {{- $hMerged = (first (sub $n 1) $hMerged) | append $merged -}}
+    {{- else -}}
+      {{- $hMerged = $hMerged | append (dict "y" $cur.y "x1" $cur.x1 "x2" $cur.x2) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $hMerged = $hMerged | append (dict "y" $cur.y "x1" $cur.x1 "x2" $cur.x2) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $vMerged := slice -}}
+{{- range (sort $vSegs "sortKey" "asc") -}}
+  {{- $cur := . -}}
+  {{- $n := len $vMerged -}}
+  {{- if gt $n 0 -}}
+    {{- $last := index $vMerged (sub $n 1) -}}
+    {{- if and (lt (math.Abs (sub $cur.x $last.x)) 0.01) (le $cur.y1 (add $last.y2 0.01)) -}}
+      {{- $merged := dict "x" $last.x "y1" $last.y1 "y2" (math.Max $last.y2 $cur.y2) -}}
+      {{- $vMerged = (first (sub $n 1) $vMerged) | append $merged -}}
+    {{- else -}}
+      {{- $vMerged = $vMerged | append (dict "x" $cur.x "y1" $cur.y1 "y2" $cur.y2) -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $vMerged = $vMerged | append (dict "x" $cur.x "y1" $cur.y1 "y2" $cur.y2) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 2. Detect closed axis-aligned boxes */ -}}
+{{- $boxes := slice -}}
+{{- $boxSeen := newScratch -}}
+{{- range $hTop := $hMerged -}}
+  {{- $xs := slice $hTop.x1 $hTop.x2 -}}
+  {{- range $v := $vMerged -}}
+    {{- if and (gt $v.x (add $hTop.x1 0.01)) (lt $v.x (sub $hTop.x2 0.01)) (le $v.y1 (add $hTop.y 0.01)) (gt $v.y2 (add $hTop.y 0.01)) -}}
+      {{- $xs = $xs | append $v.x -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $xsSorted := sort (uniq $xs) "value" "asc" -}}
+  {{- range $xi, $xA := $xsSorted -}}
+    {{- if lt (add $xi 1) (len $xsSorted) -}}
+      {{- $xB := index $xsSorted (add $xi 1) -}}
+      {{- if gt (sub $xB $xA) 0.5 -}}
+        {{- $y2Found := -1.0 -}}
+        {{- range $hBot := $hMerged -}}
+          {{- if and (gt $hBot.y (add $hTop.y 0.5)) (le $hBot.x1 (add $xA 0.01)) (ge $hBot.x2 (sub $xB 0.01)) -}}
+            {{- if or (lt $y2Found 0.0) (lt $hBot.y $y2Found) -}}
+              {{- $hasLeft := false -}}
+              {{- range $v := $vMerged -}}
+                {{- if and (lt (math.Abs (sub $v.x $xA)) 0.01) (le $v.y1 (add $hTop.y 0.01)) (ge $v.y2 (sub $hBot.y 0.01)) -}}
+                  {{- $hasLeft = true -}}
+                {{- end -}}
+              {{- end -}}
+              {{- $hasRight := false -}}
+              {{- range $v := $vMerged -}}
+                {{- if and (lt (math.Abs (sub $v.x $xB)) 0.01) (le $v.y1 (add $hTop.y 0.01)) (ge $v.y2 (sub $hBot.y 0.01)) -}}
+                  {{- $hasRight = true -}}
+                {{- end -}}
+              {{- end -}}
+              {{- if and $hasLeft $hasRight -}}
+                {{- $hasArrowOnEdge := false -}}
+                {{- range $a := $arrows -}}
+                  {{- $onTop := and (lt (math.Abs (sub $a.cy $hTop.y)) 0.01) (ge $a.cx $xA) (le $a.cx $xB) -}}
+                  {{- $onBot := and (lt (math.Abs (sub $a.cy $hBot.y)) 0.01) (ge $a.cx $xA) (le $a.cx $xB) -}}
+                  {{- $onLeft := and (lt (math.Abs (sub $a.cx $xA)) 0.01) (ge $a.cy $hTop.y) (le $a.cy $hBot.y) -}}
+                  {{- $onRight := and (lt (math.Abs (sub $a.cx $xB)) 0.01) (ge $a.cy $hTop.y) (le $a.cy $hBot.y) -}}
+                  {{- if or $onTop $onBot $onLeft $onRight -}}
+                    {{- $hasArrowOnEdge = true -}}
+                  {{- end -}}
+                {{- end -}}
+                {{- if not $hasArrowOnEdge -}}
+                  {{- $y2Found = $hBot.y -}}
+                {{- end -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if gt $y2Found 0.0 -}}
+          {{- $bKey := printf "%.2f,%.2f,%.2f,%.2f" $xA $hTop.y $xB $y2Found -}}
+          {{- if not ($boxSeen.Get $bKey) -}}
+            {{- $boxSeen.Set $bKey true -}}
+            {{- $boxes = $boxes | append (dict "x1" $xA "y1" $hTop.y "x2" $xB "y2" $y2Found "w" (sub $xB $xA) "h" (sub $y2Found $hTop.y) "area" (mul (sub $xB $xA) (sub $y2Found $hTop.y))) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Subtract box edge intervals from H and V segments */ -}}
+{{- $hRem := $hMerged -}}
+{{- $vRem := $vMerged -}}
+{{- range $b := $boxes -}}
+  {{- $nextH := slice -}}
+  {{- range $h := $hRem -}}
+    {{- if or (lt (math.Abs (sub $h.y $b.y1)) 0.01) (lt (math.Abs (sub $h.y $b.y2)) 0.01) -}}
+      {{- if or (le $h.x2 (add $b.x1 0.01)) (ge $h.x1 (sub $b.x2 0.01)) -}}
+        {{- $nextH = $nextH | append $h -}}
+      {{- else -}}
+        {{- if lt $h.x1 (sub $b.x1 0.01) -}}
+          {{- $nextH = $nextH | append (dict "y" $h.y "x1" $h.x1 "x2" $b.x1) -}}
+        {{- end -}}
+        {{- if gt $h.x2 (add $b.x2 0.01) -}}
+          {{- $nextH = $nextH | append (dict "y" $h.y "x1" $b.x2 "x2" $h.x2) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $nextH = $nextH | append $h -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $hRem = $nextH -}}
+
+  {{- $nextV := slice -}}
+  {{- range $v := $vRem -}}
+    {{- if or (lt (math.Abs (sub $v.x $b.x1)) 0.01) (lt (math.Abs (sub $v.x $b.x2)) 0.01) -}}
+      {{- if or (le $v.y2 (add $b.y1 0.01)) (ge $v.y1 (sub $b.y2 0.01)) -}}
+        {{- $nextV = $nextV | append $v -}}
+      {{- else -}}
+        {{- if lt $v.y1 (sub $b.y1 0.01) -}}
+          {{- $nextV = $nextV | append (dict "x" $v.x "y1" $v.y1 "y2" $b.y1) -}}
+        {{- end -}}
+        {{- if gt $v.y2 (add $b.y2 0.01) -}}
+          {{- $nextV = $nextV | append (dict "x" $v.x "y1" $b.y2 "y2" $v.y2) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $nextV = $nextV | append $v -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $vRem = $nextV -}}
+{{- end -}}
+
+{{- /* 3. Extend incoming arrow shafts up to each caret apex */ -}}
+{{- range $a := $arrows -}}
+  {{- if eq $a.axis "H" -}}
+    {{- $extended := false -}}
+    {{- $nextH := slice -}}
+    {{- range $h := $hRem -}}
+      {{- if and (not $extended) (lt (math.Abs (sub $h.y $a.tipY)) 0.01) -}}
+        {{- if and (eq $a.deg 0) (lt (math.Abs (sub $h.x2 $a.stemX)) 0.5) -}}
+          {{- $nextH = $nextH | append (dict "y" $h.y "x1" $h.x1 "x2" $a.tipX) -}}
+          {{- $extended = true -}}
+        {{- else if and (eq $a.deg 180) (lt (math.Abs (sub $h.x1 $a.stemX)) 0.5) -}}
+          {{- $nextH = $nextH | append (dict "y" $h.y "x1" $a.tipX "x2" $h.x2) -}}
+          {{- $extended = true -}}
+        {{- else -}}
+          {{- $nextH = $nextH | append $h -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $nextH = $nextH | append $h -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $hRem = $nextH -}}
+    {{- if not $extended -}}
+      {{- $touchesStem := false -}}
+      {{- range $v := $vRem -}}
+        {{- if and (lt (math.Abs (sub $v.x $a.stemX)) 0.5) (le $v.y1 (add $a.stemY 0.5)) (ge $v.y2 (sub $a.stemY 0.5)) -}}
+          {{- $touchesStem = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $touchesStem -}}
+        {{- $hRem = $hRem | append (dict "y" $a.tipY "x1" (math.Min $a.stemX $a.tipX) "x2" (math.Max $a.stemX $a.tipX)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $extended := false -}}
+    {{- $nextV := slice -}}
+    {{- range $v := $vRem -}}
+      {{- if and (not $extended) (lt (math.Abs (sub $v.x $a.tipX)) 0.01) -}}
+        {{- if and (eq $a.deg 90) (lt (math.Abs (sub $v.y2 $a.stemY)) 0.5) -}}
+          {{- $nextV = $nextV | append (dict "x" $v.x "y1" $v.y1 "y2" $a.tipY) -}}
+          {{- $extended = true -}}
+        {{- else if and (eq $a.deg 270) (lt (math.Abs (sub $v.y1 $a.stemY)) 0.5) -}}
+          {{- $nextV = $nextV | append (dict "x" $v.x "y1" $a.tipY "y2" $v.y2) -}}
+          {{- $extended = true -}}
+        {{- else -}}
+          {{- $nextV = $nextV | append $v -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $nextV = $nextV | append $v -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $vRem = $nextV -}}
+    {{- if not $extended -}}
+      {{- $touchesStem := false -}}
+      {{- range $h := $hRem -}}
+        {{- if and (lt (math.Abs (sub $h.y $a.stemY)) 0.5) (le $h.x1 (add $a.stemX 0.5)) (ge $h.x2 (sub $a.stemX 0.5)) -}}
+          {{- $touchesStem = true -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if $touchesStem -}}
+        {{- $vRem = $vRem | append (dict "x" $a.tipX "y1" (math.Min $a.stemY $a.tipY) "y2" (math.Max $a.stemY $a.tipY)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 3b. Close GoAT's 8px cell gap when a connector exits/enters a box wall without a space */ -}}
+{{- $arrowTipSet := newScratch -}}
+{{- range $a := $arrows -}}
+  {{- $arrowTipSet.Set (printf "%.2f,%.2f" $a.tipX $a.tipY) true -}}
+{{- end -}}
+
+{{- $hClosed := slice -}}
+{{- range $h := $hRem -}}
+  {{- $nx1 := $h.x1 -}}
+  {{- $nx2 := $h.x2 -}}
+  {{- $y := $h.y -}}
+  {{- if not ($arrowTipSet.Get (printf "%.2f,%.2f" $nx1 $y)) -}}
+    {{- $hasTouch1 := false -}}
+    {{- range $v := $vRem -}}
+      {{- if and (lt (math.Abs (sub $v.x $nx1)) 0.5) (le $v.y1 (add $y 0.5)) (ge $v.y2 (sub $y 0.5)) -}}
+        {{- $hasTouch1 = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $hasTouch1 -}}
+      {{- range $b := $boxes -}}
+        {{- if and (lt (math.Abs (sub $nx1 (add $b.x2 8.0))) 0.5) (ge $y (add $b.y1 4.0)) (le $y (sub $b.y2 4.0)) -}}
+          {{- $nx1 = $b.x2 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not ($arrowTipSet.Get (printf "%.2f,%.2f" $nx2 $y)) -}}
+    {{- $hasTouch2 := false -}}
+    {{- range $v := $vRem -}}
+      {{- if and (lt (math.Abs (sub $v.x $nx2)) 0.5) (le $v.y1 (add $y 0.5)) (ge $v.y2 (sub $y 0.5)) -}}
+        {{- $hasTouch2 = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $hasTouch2 -}}
+      {{- range $b := $boxes -}}
+        {{- if and (lt (math.Abs (sub $nx2 (sub $b.x1 8.0))) 0.5) (ge $y (add $b.y1 4.0)) (le $y (sub $b.y2 4.0)) -}}
+          {{- $nx2 = $b.x1 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $hClosed = $hClosed | append (dict "y" $y "x1" $nx1 "x2" $nx2) -}}
+{{- end -}}
+{{- $hRem = $hClosed -}}
+
+{{- $vClosed := slice -}}
+{{- range $v := $vRem -}}
+  {{- $ny1 := $v.y1 -}}
+  {{- $ny2 := $v.y2 -}}
+  {{- $x := $v.x -}}
+  {{- if not ($arrowTipSet.Get (printf "%.2f,%.2f" $x $ny1)) -}}
+    {{- $hasTouch1 := false -}}
+    {{- range $h := $hRem -}}
+      {{- if and (lt (math.Abs (sub $h.y $ny1)) 0.5) (le $h.x1 (add $x 0.5)) (ge $h.x2 (sub $x 0.5)) -}}
+        {{- $hasTouch1 = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $hasTouch1 -}}
+      {{- range $b := $boxes -}}
+        {{- if and (lt (math.Abs (sub $ny1 (add $b.y2 8.0))) 0.5) (ge $x (add $b.x1 4.0)) (le $x (sub $b.x2 4.0)) -}}
+          {{- $ny1 = $b.y2 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not ($arrowTipSet.Get (printf "%.2f,%.2f" $x $ny2)) -}}
+    {{- $hasTouch2 := false -}}
+    {{- range $h := $hRem -}}
+      {{- if and (lt (math.Abs (sub $h.y $ny2)) 0.5) (le $h.x1 (add $x 0.5)) (ge $h.x2 (sub $x 0.5)) -}}
+        {{- $hasTouch2 = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $hasTouch2 -}}
+      {{- range $b := $boxes -}}
+        {{- if and (lt (math.Abs (sub $ny2 (sub $b.y1 8.0))) 0.5) (ge $x (add $b.x1 4.0)) (le $x (sub $b.x2 4.0)) -}}
+          {{- $ny2 = $b.y1 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $vClosed = $vClosed | append (dict "x" $x "y1" $ny1 "y2" $ny2) -}}
+{{- end -}}
+{{- $vRem = $vClosed -}}
+
+{{- /* 4. Split remaining H and V segments at all junction / crossing intersections */ -}}
+{{- $allEdges := slice -}}
+{{- range $h := $hRem -}}
+  {{- $cuts := slice $h.x1 $h.x2 -}}
+  {{- range $v := $vRem -}}
+    {{- if and (gt $v.x (add $h.x1 0.01)) (lt $v.x (sub $h.x2 0.01)) (le $v.y1 (add $h.y 0.01)) (ge $v.y2 (sub $h.y 0.01)) -}}
+      {{- $cuts = $cuts | append $v.x -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $cutsSorted := sort (uniq $cuts) "value" "asc" -}}
+  {{- range $i, $cx := $cutsSorted -}}
+    {{- if lt (add $i 1) (len $cutsSorted) -}}
+      {{- $nx := index $cutsSorted (add $i 1) -}}
+      {{- if gt (sub $nx $cx) 0.01 -}}
+        {{- $allEdges = $allEdges | append (dict "dir" "H" "x1" $cx "y1" $h.y "x2" $nx "y2" $h.y "len" (sub $nx $cx)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- range $v := $vRem -}}
+  {{- $cuts := slice $v.y1 $v.y2 -}}
+  {{- range $h := $hRem -}}
+    {{- if and (gt $h.y (add $v.y1 0.01)) (lt $h.y (sub $v.y2 0.01)) (le $h.x1 (add $v.x 0.01)) (ge $h.x2 (sub $v.x 0.01)) -}}
+      {{- $cuts = $cuts | append $h.y -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $cutsSorted := sort (uniq $cuts) "value" "asc" -}}
+  {{- range $i, $cy := $cutsSorted -}}
+    {{- if lt (add $i 1) (len $cutsSorted) -}}
+      {{- $ny := index $cutsSorted (add $i 1) -}}
+      {{- if gt (sub $ny $cy) 0.01 -}}
+        {{- $allEdges = $allEdges | append (dict "dir" "V" "x1" $v.x "y1" $cy "x2" $v.x "y2" $ny "len" (sub $ny $cy)) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $adj := newScratch -}}
+{{- $nodePts := newScratch -}}
+{{- $nodeKeys := slice -}}
+{{- range $idx, $e := $allEdges -}}
+  {{- $k1 := printf "%.2f,%.2f" $e.x1 $e.y1 -}}
+  {{- $k2 := printf "%.2f,%.2f" $e.x2 $e.y2 -}}
+  {{- if not ($nodePts.Get $k1) -}}
+    {{- $nodePts.Set $k1 (dict "x" $e.x1 "y" $e.y1) -}}
+    {{- $nodeKeys = $nodeKeys | append $k1 -}}
+  {{- end -}}
+  {{- if not ($nodePts.Get $k2) -}}
+    {{- $nodePts.Set $k2 (dict "x" $e.x2 "y" $e.y2) -}}
+    {{- $nodeKeys = $nodeKeys | append $k2 -}}
+  {{- end -}}
+  {{- $adj.Set $k1 (($adj.Get $k1 | default slice) | append (dict "eid" $idx "other" $k2 "dir" $e.dir "len" $e.len)) -}}
+  {{- $adj.Set $k2 (($adj.Get $k2 | default slice) | append (dict "eid" $idx "other" $k1 "dir" $e.dir "len" $e.len)) -}}
+{{- end -}}
+
+{{- /* Precompute degree-2 L-elbow metadata */ -}}
+{{- $elbows := newScratch -}}
+{{- range $k := $nodeKeys -}}
+  {{- $inc := $adj.Get $k -}}
+  {{- if eq (len $inc) 2 -}}
+    {{- $eA := index $inc 0 -}}
+    {{- $eB := index $inc 1 -}}
+    {{- if ne $eA.dir $eB.dir -}}
+      {{- $r := math.Min 10.0 (math.Min (div $eA.len 2.0) (div $eB.len 2.0)) -}}
+      {{- if gt $r 0.25 -}}
+        {{- $elbows.Set $k (dict "r" $r) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Trace connector paths, curving degree-2 L-elbows and keeping T-junctions crisp */ -}}
+{{- $visited := newScratch -}}
+{{- $connectorPaths := slice -}}
+{{- $maxSteps := add (len $allEdges) 2 -}}
+
+{{- range $k := $nodeKeys -}}
+  {{- $isElbow := $elbows.Get $k -}}
+  {{- if not $isElbow -}}
+    {{- $startPt := $nodePts.Get $k -}}
+    {{- range $startArm := ($adj.Get $k) -}}
+      {{- $eidKey := printf "%d" $startArm.eid -}}
+      {{- if not ($visited.Get $eidKey) -}}
+        {{- $visited.Set $eidKey true -}}
+        {{- $sxStr := cond (lt (math.Abs $startPt.x) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $startPt.x))) -}}
+        {{- $syStr := cond (lt (math.Abs $startPt.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $startPt.y))) -}}
+        {{- $d := printf "M%s,%s" $sxStr $syStr -}}
+
+        {{- $curKey := $k -}}
+        {{- $curArm := $startArm -}}
+        {{- range $_ := seq 1 $maxSteps -}}
+          {{- $nextKey := $curArm.other -}}
+          {{- $nextPt := $nodePts.Get $nextKey -}}
+          {{- $elbow := $elbows.Get $nextKey -}}
+          {{- if $elbow -}}
+            {{- $nextInc := $adj.Get $nextKey -}}
+            {{- $nextArm := index $nextInc 0 -}}
+            {{- if eq $nextArm.eid $curArm.eid -}}
+              {{- $nextArm = index $nextInc 1 -}}
+            {{- end -}}
+            {{- $nextEidKey := printf "%d" $nextArm.eid -}}
+            {{- if not ($visited.Get $nextEidKey) -}}
+              {{- $visited.Set $nextEidKey true -}}
+              {{- $prevPt := $nodePts.Get $curKey -}}
+              {{- $afterKey := $nextArm.other -}}
+              {{- $afterPt := $nodePts.Get $afterKey -}}
+              {{- $r := $elbow.r -}}
+              {{- $ux1 := cond (eq $curArm.dir "H") (cond (gt $prevPt.x $nextPt.x) 1.0 -1.0) 0.0 -}}
+              {{- $uy1 := cond (eq $curArm.dir "V") (cond (gt $prevPt.y $nextPt.y) 1.0 -1.0) 0.0 -}}
+              {{- $ux2 := cond (eq $nextArm.dir "H") (cond (gt $afterPt.x $nextPt.x) 1.0 -1.0) 0.0 -}}
+              {{- $uy2 := cond (eq $nextArm.dir "V") (cond (gt $afterPt.y $nextPt.y) 1.0 -1.0) 0.0 -}}
+              {{- $bx := add $nextPt.x (mul $r $ux1) -}}
+              {{- $by := add $nextPt.y (mul $r $uy1) -}}
+              {{- $ax := add $nextPt.x (mul $r $ux2) -}}
+              {{- $ay := add $nextPt.y (mul $r $uy2) -}}
+              {{- $bxS := cond (lt (math.Abs $bx) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $bx))) -}}
+              {{- $byS := cond (lt (math.Abs $by) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $by))) -}}
+              {{- $nxS := cond (lt (math.Abs $nextPt.x) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.x))) -}}
+              {{- $nyS := cond (lt (math.Abs $nextPt.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.y))) -}}
+              {{- $axS := cond (lt (math.Abs $ax) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $ax))) -}}
+              {{- $ayS := cond (lt (math.Abs $ay) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $ay))) -}}
+              {{- $d = printf "%s L%s,%s Q%s,%s %s,%s" $d $bxS $byS $nxS $nyS $axS $ayS -}}
+              {{- $curKey = $nextKey -}}
+              {{- $curArm = $nextArm -}}
+            {{- else -}}
+              {{- $nxS := cond (lt (math.Abs $nextPt.x) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.x))) -}}
+              {{- $nyS := cond (lt (math.Abs $nextPt.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.y))) -}}
+              {{- $d = printf "%s L%s,%s" $d $nxS $nyS -}}
+              {{- break -}}
+            {{- end -}}
+          {{- else -}}
+            {{- $nxS := cond (lt (math.Abs $nextPt.x) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.x))) -}}
+            {{- $nyS := cond (lt (math.Abs $nextPt.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.y))) -}}
+            {{- $d = printf "%s L%s,%s" $d $nxS $nyS -}}
+            {{- break -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $connectorPaths = $connectorPaths | append $d -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Fallback for any remaining closed non-box loop made strictly of degree-2 L-elbows */ -}}
+{{- range $idx, $e := $allEdges -}}
+  {{- $eidKey := printf "%d" $idx -}}
+  {{- if not ($visited.Get $eidKey) -}}
+    {{- $visited.Set $eidKey true -}}
+    {{- $kStart := printf "%.2f,%.2f" $e.x1 $e.y1 -}}
+    {{- $kNext := printf "%.2f,%.2f" $e.x2 $e.y2 -}}
+    {{- $midX := div (add $e.x1 $e.x2) 2.0 -}}
+    {{- $midY := div (add $e.y1 $e.y2) 2.0 -}}
+    {{- $mxS := cond (lt (math.Abs $midX) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $midX))) -}}
+    {{- $myS := cond (lt (math.Abs $midY) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $midY))) -}}
+    {{- $d := printf "M%s,%s" $mxS $myS -}}
+    {{- $curKey := $kStart -}}
+    {{- $curArm := dict "eid" $idx "other" $kNext "dir" $e.dir "len" $e.len -}}
+    {{- range $_ := seq 1 $maxSteps -}}
+      {{- $nextKey := $curArm.other -}}
+      {{- $nextPt := $nodePts.Get $nextKey -}}
+      {{- $elbow := $elbows.Get $nextKey -}}
+      {{- if $elbow -}}
+        {{- $nextInc := $adj.Get $nextKey -}}
+        {{- $nextArm := index $nextInc 0 -}}
+        {{- if eq $nextArm.eid $curArm.eid -}}{{- $nextArm = index $nextInc 1 -}}{{- end -}}
+        {{- $prevPt := $nodePts.Get $curKey -}}
+        {{- $afterPt := $nodePts.Get $nextArm.other -}}
+        {{- $r := $elbow.r -}}
+        {{- $ux1 := cond (eq $curArm.dir "H") (cond (gt $prevPt.x $nextPt.x) 1.0 -1.0) 0.0 -}}
+        {{- $uy1 := cond (eq $curArm.dir "V") (cond (gt $prevPt.y $nextPt.y) 1.0 -1.0) 0.0 -}}
+        {{- $ux2 := cond (eq $nextArm.dir "H") (cond (gt $afterPt.x $nextPt.x) 1.0 -1.0) 0.0 -}}
+        {{- $uy2 := cond (eq $nextArm.dir "V") (cond (gt $afterPt.y $nextPt.y) 1.0 -1.0) 0.0 -}}
+        {{- $bx := add $nextPt.x (mul $r $ux1) -}}
+        {{- $by := add $nextPt.y (mul $r $uy1) -}}
+        {{- $ax := add $nextPt.x (mul $r $ux2) -}}
+        {{- $ay := add $nextPt.y (mul $r $uy2) -}}
+        {{- $bxS := cond (lt (math.Abs $bx) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $bx))) -}}
+        {{- $byS := cond (lt (math.Abs $by) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $by))) -}}
+        {{- $nxS := cond (lt (math.Abs $nextPt.x) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.x))) -}}
+        {{- $nyS := cond (lt (math.Abs $nextPt.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $nextPt.y))) -}}
+        {{- $axS := cond (lt (math.Abs $ax) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $ax))) -}}
+        {{- $ayS := cond (lt (math.Abs $ay) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $ay))) -}}
+        {{- $d = printf "%s L%s,%s Q%s,%s %s,%s" $d $bxS $byS $nxS $nyS $axS $ayS -}}
+        {{- $nextEidKey := printf "%d" $nextArm.eid -}}
+        {{- if $visited.Get $nextEidKey -}}
+          {{- $d = printf "%s Z" $d -}}
+          {{- break -}}
+        {{- end -}}
+        {{- $visited.Set $nextEidKey true -}}
+        {{- $curKey = $nextKey -}}
+        {{- $curArm = $nextArm -}}
+      {{- else -}}
+        {{- break -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $connectorPaths = $connectorPaths | append $d -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 5. Group GoAT per-character <text> atoms into lines */ -}}
+{{- $runs := slice -}}
+{{- $hasCur := false -}}
+{{- $curText := "" -}}
+{{- $curY := 0.0 -}}
+{{- $curXStart := 0.0 -}}
+{{- $curXEnd := 0.0 -}}
+
+{{- range (sort $atoms "sortKey" "asc") -}}
+  {{- $a := . -}}
+  {{- $splitRun := not $hasCur -}}
+  {{- if $hasCur -}}
+    {{- if gt (math.Abs (sub $a.y $curY)) 0.5 -}}
+      {{- $splitRun = true -}}
+    {{- else if gt (sub $a.x $curXEnd) 16.5 -}}
+      {{- $splitRun = true -}}
+    {{- else -}}
+      {{- range $b := $boxes -}}
+        {{- if and (gt $a.y $b.y1) (lt $a.y $b.y2) -}}
+          {{- if or (and (lt $curXEnd $b.x1) (gt $a.x $b.x1)) (and (lt $curXEnd $b.x2) (gt $a.x $b.x2)) -}}
+            {{- $splitRun = true -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $splitRun -}}
+    {{- if $hasCur -}}
+      {{- $trimmed := trim $curText " " -}}
+      {{- if ne $trimmed "" -}}
+        {{- $runs = $runs | append (dict "text" $trimmed "y" $curY "xStart" $curXStart "xEnd" $curXEnd) -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $hasCur = true -}}
+    {{- $curText = $a.ch -}}
+    {{- $curY = $a.y -}}
+    {{- $curXStart = $a.x -}}
+    {{- $curXEnd = $a.x -}}
+  {{- else -}}
+    {{- $gap := sub $a.x $curXEnd -}}
+    {{- if gt $gap 12.0 -}}
+      {{- $curText = printf "%s %s" $curText $a.ch -}}
+    {{- else -}}
+      {{- $curText = printf "%s%s" $curText $a.ch -}}
+    {{- end -}}
+    {{- $curXEnd = $a.x -}}
+  {{- end -}}
+{{- end -}}
+{{- if $hasCur -}}
+  {{- $trimmed := trim $curText " " -}}
+  {{- if ne $trimmed "" -}}
+    {{- $runs = $runs | append (dict "text" $trimmed "y" $curY "xStart" $curXStart "xEnd" $curXEnd) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Assign text runs to boxes or outsideRuns */ -}}
+{{- $boxLines := newScratch -}}
+{{- $outsideRuns := slice -}}
+{{- range $r := $runs -}}
+  {{- $bestIdx := -1 -}}
+  {{- $bestArea := 1e18 -}}
+  {{- range $bi, $b := $boxes -}}
+    {{- if and (gt $r.xStart $b.x1) (lt $r.xEnd $b.x2) (gt $r.y $b.y1) (lt $r.y $b.y2) -}}
+      {{- if lt $b.area $bestArea -}}
+        {{- $bestArea = $b.area -}}
+        {{- $bestIdx = $bi -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if ge $bestIdx 0 -}}
+    {{- $bKey := printf "%d" $bestIdx -}}
+    {{- $boxLines.Set $bKey (($boxLines.Get $bKey | default slice) | append $r) -}}
+  {{- else -}}
+    {{- $outsideRuns = $outsideRuns | append $r -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* Render upgraded SVG content */ -}}
+{{- if $gOpen }}{{ $gOpen | safeHTML }}
+{{ end -}}
+{{- range $b := $boxes }}
+  {{- $bx := cond (lt (math.Abs $b.x1) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $b.x1))) -}}
+  {{- $by := cond (lt (math.Abs $b.y1) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $b.y1))) -}}
+  {{- $bw := cond (lt (math.Abs $b.w) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $b.w))) -}}
+  {{- $bh := cond (lt (math.Abs $b.h) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $b.h))) -}}
+  <rect class="goat-diagram__box" x="{{ $bx }}" y="{{ $by }}" width="{{ $bw }}" height="{{ $bh }}" rx="8" ry="8" />
+{{ end -}}
+{{- range $d := $connectorPaths }}
+  <path class="goat-diagram__connector" d="{{ $d }}" fill="none" />
+{{ end -}}
+{{- range $a := $arrows }}
+  {{- $tx := cond (lt (math.Abs $a.tipX) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $a.tipX))) -}}
+  {{- $ty := cond (lt (math.Abs $a.tipY) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $a.tipY))) -}}
+  {{- $xf := cond (eq $a.deg 0) (printf "translate(%s,%s)" $tx $ty) (printf "translate(%s,%s) rotate(%d)" $tx $ty $a.deg) -}}
+  <path class="goat-diagram__caret" d="M -5.1,-5.1 C -5.1,-5.1 0,-1.344 0,0 C 0,1.344 -5.1,5.1 -5.1,5.1" transform="{{ $xf }}" fill="none" />
+{{ end -}}
+{{- range $p := $passthrough }}
+  {{ $p | safeHTML }}
+{{ end -}}
+{{- range $bi, $b := $boxes }}
+  {{- $hasChild := false -}}
+  {{- range $bj, $other := $boxes -}}
+    {{- if and (ne $bi $bj) (ge $other.x1 $b.x1) (le $other.x2 $b.x2) (ge $other.y1 $b.y1) (le $other.y2 $b.y2) -}}
+      {{- $hasChild = true -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $linesInBox := sort ($boxLines.Get (printf "%d" $bi) | default slice) "y" "asc" -}}
+  {{- $n := len $linesInBox -}}
+  {{- if gt $n 0 -}}
+    {{- $classified := slice -}}
+    {{- $balance := 0 -}}
+    {{- range $r := $linesInBox -}}
+      {{- $t := $r.text -}}
+      {{- $startsOpen := strings.HasPrefix $t "(" -}}
+      {{- $endsClose := strings.HasSuffix $t ")" -}}
+      {{- $hasOpen := strings.Contains $t "(" -}}
+      {{- $isSub := or (gt $balance 0) $startsOpen (and $endsClose (not $hasOpen)) -}}
+      {{- $opens := len (findRE `\(` $t) -}}
+      {{- $closes := len (findRE `\)` $t) -}}
+      {{- $balance = add $balance (sub $opens $closes) -}}
+      {{- if lt $balance 0 -}}{{- $balance = 0 -}}{{- end -}}
+      {{- $classified = $classified | append (dict "text" $t "isSub" $isSub "y" $r.y) -}}
+    {{- end -}}
+
+    {{- $xMid := div (add $b.x1 $b.x2) 2.0 -}}
+    {{- $yMid := div (add $b.y1 $b.y2) 2.0 -}}
+    {{- $xmS := cond (lt (math.Abs $xMid) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $xMid))) -}}
+
+    {{- if $hasChild -}}
+      {{- range $c := $classified -}}
+        {{- $yS := cond (lt (math.Abs $c.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $c.y))) -}}
+  <text class="{{ if $c.isSub }}goat-diagram__sub{{ else }}goat-diagram__label{{ end }}" text-anchor="middle" x="{{ $xmS }}" y="{{ $yS }}">{{ $c.text }}</text>
+      {{- end -}}
+    {{- else if eq $n 1 -}}
+      {{- $c0 := index $classified 0 -}}
+      {{- $yVal := add $yMid (cond $c0.isSub 3.4 4.2) -}}
+      {{- $yS := replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $yVal)) -}}
+  <text class="{{ if $c0.isSub }}goat-diagram__sub{{ else }}goat-diagram__label{{ end }}" text-anchor="middle" x="{{ $xmS }}" y="{{ $yS }}">{{ $c0.text }}</text>
+    {{- else -}}
+      {{- $baseStep := math.Max 11.0 (math.Min 15.5 (div (sub $b.h 20.0) (float (sub $n 1)))) -}}
+      {{- $gaps := slice -}}
+      {{- $totalSpan := 0.0 -}}
+      {{- range $i := seq 0 (sub $n 2) -}}
+        {{- $curC := index $classified $i -}}
+        {{- $nxtC := index $classified (add $i 1) -}}
+        {{- $g := $baseStep -}}
+        {{- if and (not $curC.isSub) $nxtC.isSub -}}
+          {{- $g = math.Min 17.5 (add $baseStep 1.2) -}}
+        {{- else if and $curC.isSub $nxtC.isSub -}}
+          {{- $g = math.Max 11.5 (sub $baseStep 1.4) -}}
+        {{- end -}}
+        {{- $gaps = $gaps | append $g -}}
+        {{- $totalSpan = add $totalSpan $g -}}
+      {{- end -}}
+      {{- $centerY := sub $yMid (div $totalSpan 2.0) -}}
+      {{- range $i, $c := $classified -}}
+        {{- $yVal := add $centerY (cond $c.isSub 3.4 4.2) -}}
+        {{- $yS := replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $yVal)) -}}
+  <text class="{{ if $c.isSub }}goat-diagram__sub{{ else }}goat-diagram__label{{ end }}" text-anchor="middle" x="{{ $xmS }}" y="{{ $yS }}">{{ $c.text }}</text>
+        {{- if lt $i (len $gaps) -}}
+          {{- $centerY = add $centerY (index $gaps $i) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $r := $outsideRuns }}
+  {{- $xm := div (add $r.xStart $r.xEnd) 2.0 -}}
+  {{- $xmS := cond (lt (math.Abs $xm) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $xm))) -}}
+  {{- $yS := cond (lt (math.Abs $r.y) 0.005) "0" (replaceRE "\\.0+$" "" (replaceRE "(\\.\\d*?[1-9])0+$" "$1" (printf "%.2f" $r.y))) -}}
+  {{- $isSub := and (strings.HasPrefix $r.text "(") (strings.HasSuffix $r.text ")") -}}
+  <text class="{{ if $isSub }}goat-diagram__sub{{ else }}goat-diagram__label{{ end }}" text-anchor="middle" x="{{ $xmS }}" y="{{ $yS }}">{{ $r.text }}</text>
+{{ end -}}
+{{- if $gClose }}{{ $gClose | safeHTML }}{{ end -}}
