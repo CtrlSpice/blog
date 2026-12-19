@@ -237,7 +237,8 @@ Where Grafana leads on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`)
 At `none`, `high`, and `max` reasoning effort, DeepSeek V4.1 Flash pulls back ahead.
 
 Gemma 4 31B (`low`) actually struggled, which is what I wanted these evals to catch.
-On `otel-desktop-viewer`, it kept tripping over query syntax and stopping early, which is why its token count looks deceptively low.
+On `otel-desktop-viewer`, it kept tripping over query syntax and stopping early.
+That is why its token count looks deceptively low.
 In a task asking whether a cache incident spread past `user-service`, Gemma guessed the wrong label name on Grafana too.
 Grafana's log tool replied with hints pointing straight to the real labels, so Gemma kept going, checked the deploy logs, and passed.
 On my CLI, a bad flag dumped `--help` and an empty search came back blank, so it stalled before checking those deploy logs.
