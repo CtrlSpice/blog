@@ -71,15 +71,14 @@ Each time a task runs, Harbor spins up a fresh Docker container, hands the quest
 ```
 
 Harbor writes every tool call, token count, and grade to a local folder.
-You can browse one run at a time with `harbor view`.
-Comparing runs across models (or lining my results up next to Grafana's) meant a lot of clicking between tabs and folders.
-One command pulls everything into `otel-desktop-viewer`, right next to the telemetry the agent queried:
+One command pulls that folder into `otel-desktop-viewer`, right next to the telemetry the agent queried:
 
 ```sh
 otel-desktop-viewer import ./harbor-job
 ```
 
-Here is the same run in `otel-desktop-viewer` and `harbor view`, followed by a closer look at the workspace.
+Harbor also comes with `harbor view`, a local web viewer that opens one job folder at a time.
+Here is how both show the same `o11y-bench` run:
 
 {{< screenshot-flip label="Comparing otel-desktop-viewer and harbor view on the same run" >}}
   {{< screenshot-flip-pane
@@ -99,6 +98,9 @@ Here is the same run in `otel-desktop-viewer` and `harbor view`, followed by a c
     caption="The same run in `harbor view`, filtered down to the 3 passing trials for `traceql-cross-service-analysis`."
     alt="Harbor view Rollouts tab for v3-gemini-4-neon-medium-k3 filtered to traceql-cross-service-analysis, showing three opencode gemini-4-neon trials (6VY3N6J, Dof8MU4, and mtBc4Xi), all scoring 1.00 with durations from 1m 45s to 2m 4s and costs from $0.15 to $0.20." >}}
 {{< /screenshot-flip >}}
+
+Comparing runs across models (or lining my results up next to Grafana's) meant hopping between separate folders and tabs.
+In `otel-desktop-viewer`, all 30 runs share one workspace:
 
 {{< spotlight-grid label="Closer look at the Evals workspace" >}}
   {{< spotlight-tile
@@ -135,7 +137,8 @@ Here is the same run in `otel-desktop-viewer` and `harbor view`, followed by a c
     alt="otel-desktop-viewer Trial 3 detail card for v3-qwen3-8-max-medium-k3 on traceql-cross-service-analysis showing reward 1.00 (Pass), output citing trace d3968e161942dfcfb46eb31405e6bdcb, and the referenced_traces row directly underneath with a clickable POST /api/orders trace link and a correlated log icon for 3 logs, followed by duration, tokens, cost, and input." >}}
 {{< /spotlight-grid >}}
 
-`otel-desktop-viewer` also imports runs from [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
+I used Harbor here to match `o11y-bench`, and it does a solid job (despite missing a U 🇨🇦).
+If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
 
 ## How otel-desktop-viewer held up on o11y-bench
 
