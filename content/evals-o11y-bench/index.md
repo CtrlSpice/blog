@@ -236,7 +236,7 @@ Across most pairs, `otel-desktop-viewer` matches or beats Grafana while using 20
 Where Grafana leads on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`), the gaps are small and mostly come down to partial-credit near misses.
 At `none`, `high`, and `max` reasoning effort, DeepSeek V4.1 Flash pulls back ahead.
 
-Gemma 4 31B (`low`) is a different story, and the exact reason I run evals to improve my own tool.
+Gemma 4 31B (`low`) actually struggled, which is what I wanted these evals to catch.
 On `otel-desktop-viewer`, it kept tripping over query syntax and stopping early, which is why its token count looks deceptively low.
 In a task asking whether a cache incident spread past `user-service`, Gemma guessed the wrong label name on Grafana too.
 Grafana's log tool replied with hints pointing straight to the real labels, so Gemma kept going, checked the deploy logs, and passed.
