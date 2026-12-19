@@ -27,7 +27,6 @@ It's easier to show than tell, so let's walk through a real eval run against... 
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
 Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%), with comparable pass rates on both stacks.
-
 Except Gemma 4 31B.
 Little Gemma chose violence, but more on that later.
 
@@ -36,7 +35,6 @@ Little Gemma chose violence, but more on that later.
 It's an open-source observability [benchmark](https://grafana.com/blog/o11y-bench-open-benchmark-for-observability-agents/) from Grafana.
 Credit where it's due: this benchmark slaps.
 Grafana ate and left no crumbs.
-
 The suite pairs simulated microservice telemetry with [64 tasks](https://o11ybench.ai/tasks/).
 A coding agent investigates the data to figure out what broke, which service slowed down, or what the error rate was.
 
@@ -50,7 +48,7 @@ Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
 {{< /lulu-note >}}
 
-## Alright, so what is Harbor?
+## Alright, what is Harbor?
 
 [Harbor](https://harborframework.com) is an open-source test runner for AI agents.
 Grafana used it for `o11y-bench`, so I did too.
