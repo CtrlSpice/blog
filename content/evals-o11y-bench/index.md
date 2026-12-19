@@ -139,7 +139,7 @@ If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI]
 
 <!-- WIP: restart here tomorrow (drafted results intro and removed #twins-comparison tab notes, review and continue from this section). -->
 
-## How otel-desktop-viewer held up on o11y-bench
+## So? How did otel-desktop-viewer do?
 
 Eleven of my runs match a model and reasoning effort from Grafana's published leaderboard, so we can compare them head to head.
 First, though, we need to talk about the maths.
