@@ -44,7 +44,7 @@ Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`.
 I skipped the other 13, which test Grafana-specific features like building dashboards and managing datasources.
 Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 
-{{< lulu-note title="What do **k = 3**, **Pass@1**, and **Pass^3** mean?" pose="head-tilt" collapsible=true >}}
+{{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" collapsible=true >}}
 - **k = 3:** Every task runs 3 times. Across 51 tasks, that is 153 attempts.
 - **Pass@1:** How often a single attempt passes. If 102 of 153 attempts pass, Pass@1 is 66.7%.
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
@@ -147,7 +147,7 @@ Prometheus extrapolates rates across scrape windows, and Tempo estimates percent
 `o11y-bench`'s answer key expects Grafana's estimates, so on 6 tasks an agent can nail the exact number and still get marked wrong.
 That is why the table below has three tabs.
 
-{{< lulu-note title="What do **Clean-45**, **Reconciled-51**, and **Stock-51** mean?" pose="happy" side="right" collapsible=true >}}
+{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" side="right" collapsible=true >}}
 - **Clean-45:** The 45 tasks where both stacks agree.
 - **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number and passed every other check (Grafana keeps its own native scores).
 - **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.

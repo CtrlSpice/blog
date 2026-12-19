@@ -119,11 +119,6 @@
   line-height: 1.35;
 }
 
-.post-content .lulu-note__title strong {
-  color: var(--lulu-secondary);
-  font-weight: inherit;
-}
-
 .post-content .lulu-note__body {
   position: relative;
   grid-column: 2;
