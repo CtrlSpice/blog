@@ -1,0 +1,33 @@
+{{- $metric := .Get "metric" | default "" -}}
+{{- $detail := .Get "detail" | default "" -}}
+{{- $top := .Get "top" | default "" -}}
+{{- $bottom := .Get "bottom" | default "" -}}
+{{- $delta := .Get "delta" | default "" -}}
+{{- $deltaTone := .Get "deltaTone" | default "ahead" -}}
+{{- $topRatio := .Get "topRatio" | default "0" -}}
+{{- $bottomRatio := .Get "bottomRatio" | default "0" -}}
+<tr>
+  <td class="pair-breakdown__metric-cell">
+    <div class="pair-breakdown__metric">{{ $metric }}</div>
+    {{- with $detail }}
+    <div class="pair-breakdown__detail">{{ . }}</div>
+    {{- end }}
+  </td>
+  <td class="pair-breakdown__compare-cell">
+    <div class="score-tabs__tokens">
+      <div class="score-tabs__token-row">
+        <span class="score-tabs__token-bar score-tabs__token-bar--top" style="--bar-ratio: {{ $topRatio }};" aria-hidden="true"></span>
+        <span class="score-tabs__token-label score-tabs__val-top">
+          <span>{{ $top }}</span>
+          {{- with $delta }}
+          <span class="score-tabs__val-delta score-tabs__val-delta--{{ $deltaTone }}">{{ . }}</span>
+          {{- end }}
+        </span>
+      </div>
+      <div class="score-tabs__token-row">
+        <span class="score-tabs__token-bar score-tabs__token-bar--bottom" style="--bar-ratio: {{ $bottomRatio }};" aria-hidden="true"></span>
+        <span class="score-tabs__token-label score-tabs__val-bottom">vs {{ $bottom }}</span>
+      </div>
+    </div>
+  </td>
+</tr>

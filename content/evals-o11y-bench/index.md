@@ -256,63 +256,81 @@ Big models power through rough tool feedback by dropping straight into SQL, so y
 Small models find every one of them.
 When a search comes back empty, my CLI (and the MCP server I am building) should return a hint about what to try next instead of an empty table.
 
+<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
+
 ## Why one local tool uses fewer tokens
 
-Grafana's `o11y-bench` setup runs locally too, spinning up Prometheus, Loki, Tempo, Grafana, and `mcp-grafana` in Docker Compose.
-That mirrors how most production observability stacks work: separate services, separate query languages.
+`mcp-grafana` exposes separate toolsets for Prometheus, Loki, Tempo, and Grafana, so Turn 1 starts 12k to 18k input tokens heavier at the median (`20.2k` vs `7.9k` on Qwen 3.8 Max, `29.5k` vs `11.2k` on Claude Haiku 5.5), and those tool definitions resend every turn.
+My agent gets `bash` and a 68-line `SKILL.md` guide.
 
-`otel-desktop-viewer` makes a different trade-off: one binary and one DuckDB file holding everything together.
-I wanted to see how far that single-tool design could go.
+Here is one passing Qwen 3.8 Max (`medium`) task finding the last day's error spans:
 
-Part of the token gap is surface area.
-`mcp-grafana` exposes tools for Prometheus, Loki, Tempo, and Grafana itself, so every turn starts 12k to 19k input tokens heavier (`20.2k` vs `7.2k` on Qwen 3.8 Max, `29.5k` vs `10.8k` on Claude Haiku 5.5).
-My runs just hand the agent `bash` and a 68-line `SKILL.md`.
+{{< pair-breakdown
+  id="qwen-task-breakdown"
+  label="Single-task token and tool-call breakdown for Qwen 3.8 Max"
+  family="qwen"
+  model="Qwen 3.8 Max"
+  effort="medium"
+  task="traceql-error-span-analysis"
+  topLabel="otel-desktop-viewer"
+  bottomLabel="Grafana" >}}
+{{< pair-row metric="Turn 1 input" top="7.9k" bottom="20.2k" delta="-61%" topRatio="0.391" bottomRatio="1" >}}
+{{< pair-row metric="Discovery & doc calls" detail="SKILL.md vs datasources and TraceQL docs" top="1" bottom="4" delta="-75%" topRatio="0.25" bottomRatio="1" >}}
+{{< pair-row metric="Total tool calls" top="4" bottom="15" delta="-73%" topRatio="0.267" bottomRatio="1" >}}
+{{< pair-row metric="Peak context / turn" top="11.1k" bottom="114.2k" delta="-90%" topRatio="0.097" bottomRatio="1" >}}
+{{< pair-row metric="Total tokens" top="48.2k" bottom="779.0k" delta="-94%" topRatio="0.062" bottomRatio="1" >}}
+{{< /pair-breakdown >}}
 
-The rest happens once the agent starts querying.
-Take one task where Qwen 3.8 Max passed on both stacks, finding which services and operations had error spans over the last day:
-
-| Metric | `otel-desktop-viewer` | Grafana (`mcp-grafana`) |
-| --- | ---: | ---: |
-| Turn 1 input | `7.9k` | `20.2k` |
-| Discovery and doc calls | `1` (`SKILL.md`) | `4` (`list_datasources` ×2, `get_tempo_traceql_docs` ×2) |
-| Total tool calls | `4` | `15` |
-| Peak context per turn | `11.1k` | `114.2k` |
-| Total tokens | `48.2k` | `779.0k` |
-
-On Grafana, Qwen spent four calls finding datasources and reading TraceQL docs before running a single telemetry query.
-Then Tempo metrics, trace searches, and two raw traces pushed the context window past `107k` before it even checked Loki.
-
-With `otel-desktop-viewer`, DuckDB did the `GROUP BY` inside the database and handed back a small table.
-Context barely moved from `7.9k` to `11.1k`.
-
-Putting everything in one database also means that when `otel-desktop-viewer` gets an MCP server, it only needs a handful of tools instead of one toolset per service.
-
-One laptop running DuckDB is not trying to replace a production Grafana cluster.
-Still, a single machine already handles days of microservice telemetry cleanly, which is plenty for local dev, CI evals, and incident windows.
-One local tool goes a lot further than I expected.
-
-<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
+On Grafana, raw Tempo payloads pushed context past `107k` before the model even checked Loki.
+DuckDB ran the `GROUP BY` and returned a summary table.
+Even over MCP, one database only needs a handful of tools instead of a toolset per service.
 
 ## Keeping the test fair
 
-1. What I kept vs skipped:
-   - 1a. Kept all 51 shared telemetry tasks (none of which ask for PromQL, LogQL, or TraceQL).
-   - 1b. Skipped the 13 Grafana-only tasks (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
-2. Prompt parity:
-   - 2a. Same scenario-clock system prompt.
-   - 2b. No spoon-fed CLI flags, just `--help` and the shipped `SKILL.md`.
-3. Setup difference:
-   - 3a. Five running servers and Docker Compose collapsed into a single pre-imported DuckDB file.
-   - 3b. Note plainly where inference providers differed across runs (for example, Grafana ran DeepSeek on Fireworks while I ran `opencode-go`).
-4. Why `Stock-51` sits slightly lower than `Reconciled-51`:
-   - 4a. On six tasks, Prometheus's built-in rate math disagrees with the exact raw events.
-   - 4b. Walk through one clear example in prose (`promql-retry-drain-rate`, quoting the exact task wording beside `0.0100/s` vs `0.0125/s`).
-   - 4c. State in one sentence how the six conflicts were identified and mention the `Stock-51` split once in prose.
-   - 4d. Put all six mismatch tasks in a collapsible note.
+### What stayed the same
 
-{{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) with one grading error excluded. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with zero exceptions." >}}
+I kept all 51 telemetry tasks out of `o11y-bench`'s 64, none of which require writing PromQL, LogQL, or TraceQL.
+I skipped the 13 Grafana-only tasks: 7 dashboard-building tasks and 6 Grafana API checks like listing datasources or editing panels.
+
+Both stacks got the same system prompt pinning the simulated current time so "last 5 minutes" works on frozen telemetry, with only the tool name swapped.
+I added zero benchmark-specific hints, leaving the agent with `--help` and the shipped 68-line `SKILL.md` guide.
+
+### What changed between the stacks
+
+Grafana's `o11y-bench` stack spins up five Docker Compose services (`Grafana`, `Prometheus`, `Loki`, `Tempo`, and `mcp-grafana`).
+My runs replace those services with one `otel-desktop-viewer` binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, and `126,162` metric data points).
+
+Inference providers also differed on a few pairs.
+For example, Grafana ran DeepSeek V4.1 Flash on Fireworks, while I ran it through `opencode-go` and OpenRouter.
+API prices fluctuated between runs, and several Grafana runs have no recorded cost.
+Cross-stack tables compare tokens per trial instead, keeping dollar totals in the 19-run table below.
+
+### The six maths mismatches
+
+On 6 of the 51 tasks, Prometheus and Tempo's rate, rounding, counter, or percentile results disagree with the raw events.
+Take `promql-order-latency-vs-traffic`, which asks:
+
+> "Give me the request rate and the p95 latency over the last five minutes, then your read."
+
+The raw telemetry has 3 requests over 300 seconds, which is `0.0100 req/s`.
+Prometheus extrapolates `rate()` across scrape boundaries, scaling that same five-minute window up by 25% to `0.0125 req/s` (about 3.75 requests).
+Because `o11y-bench` grades against live Prometheus output, an agent that computes the exact raw rate gets marked wrong under `Stock-51`.
+
+To separate stack maths from model mistakes, I audited all 51 tasks against the raw seed events and the expected answers from live Prometheus and Tempo.
+Under `Reconciled-51`, an `otel-desktop-viewer` attempt flips from fail to pass only when it matches the exact raw value within 1.5% and passes every other rubric check.
+
+{{< score-note summary="All 6 tasks where Prometheus or Tempo estimates diverge from raw telemetry" >}}
+- **`promql-order-latency-vs-traffic`:** Exact raw rate is `0.0100 req/s` (`3` requests in `300 s`). Prometheus `5m` `extrapolatedRate()` returns `0.0125 req/s`.
+- **`promql-offset-traffic-compare`:** Exact raw rates are `0.0100 req/s` vs `0.0133 req/s` (`-25%`). Prometheus `extrapolatedRate()` returns `0.0125 req/s` vs `0.0148 req/s` (`-15.6%`).
+- **`promql-discover-http-metric`:** Exact raw rate is `0.0133 req/s` (`4` requests in `300 s`, grouped by `service.name`). Prometheus `extrapolatedRate()` returns `0.0167 req/s` (grouped by `job`).
+- **`promql-retry-drain-rate`:** Exact raw queue drain runs from `21:30:00` to `21:50:30 UTC` (`20.5 min`). Prometheus `1m` subquery rounding reports `21 min`.
+- **`promql-topk-5xx-share`:** Exact raw share is `56.45%` (`70 / 124`) across both counters and HTTP `500` spans. Prometheus `increase()` drops the first increment on two mid-window series, returning `57.38%` (`70 / 122`).
+- **`traceql-checkout-p99-by-service`:** Exact raw p99 across `220` server spans is `10.7 s` (`10,715 ms`). Tempo's bucketed histogram approximation returns `13.6 s`.
+{{< /score-note >}}
+
+{{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with no timeouts or grading errors." >}}
 {{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
-{{< score-tab label="Clean-45" note="45 shared tasks with no Prometheus or Tempo rate-math conflict (135 attempts per run)." >}}
+{{< score-tab label="Clean-45" note="45 shared tasks where Prometheus, Tempo, and raw DuckDB maths agree (135 attempts per run)." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 98.5% | 95.6% | 166.2k | $36.68 |
@@ -335,7 +353,7 @@ One local tool goes a lot further than I expected.
 | MiniMax M3.1 Flash | `high` | 89.6% | 77.8% | 634.1k | $3.27 |
 | GLM 5.3 Flash | `high` | 85.2% | 71.1% | 186.4k | $1.51 |
 {{< /score-tab >}}
-{{< score-tab label="Reconciled-51" note="51 shared tasks (153 attempts per run) after deterministic 1.5% relative-tolerance reconciliation." >}}
+{{< score-tab label="Reconciled-51" note="51 shared tasks (153 attempts per run), crediting otel-desktop-viewer when it matches raw values within 1.5% and passes every other check." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 96.1% | 92.2% | 166.2k | $36.68 |
@@ -358,7 +376,7 @@ One local tool goes a lot further than I expected.
 | MiniMax M3.1 Flash | `high` | 85.0% | 72.5% | 634.1k | $3.27 |
 | GLM 5.3 Flash | `high` | 79.1% | 64.7% | 186.4k | $1.51 |
 {{< /score-tab >}}
-{{< score-tab label="Stock-51" note="51 shared tasks (153 attempts per run) scored against unmodified Prometheus and Tempo QueryFact targets." >}}
+{{< score-tab label="Stock-51" note="51 shared tasks (153 attempts per run) scored against unmodified o11y-bench targets." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 88.9% | 86.3% | 166.2k | $36.68 |

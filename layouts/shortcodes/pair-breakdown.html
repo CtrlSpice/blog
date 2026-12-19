@@ -1,0 +1,58 @@
+{{- $id := .Get "id" | default (printf "pair-breakdown-%d" .Ordinal) -}}
+{{- $label := .Get "label" | default "Paired comparison breakdown" -}}
+{{- $family := .Get "family" | default "" -}}
+{{- $model := .Get "model" | default "" -}}
+{{- $effort := .Get "effort" | default "" -}}
+{{- $task := .Get "task" | default "" -}}
+{{- $topLabel := .Get "topLabel" | default "Top" -}}
+{{- $bottomLabel := .Get "bottomLabel" | default "Bottom" -}}
+{{- $comparisonHeader := .Get "comparisonHeader" | default "Comparison" -}}
+{{- $caption := .Get "caption" | default "" -}}
+<section class="score-tabs pair-breakdown" id="{{ $id }}" aria-label="{{ $label }}">
+  <div class="score-tabs__bar"{{ with $family }} data-family="{{ . }}"{{ end }}>
+    <div class="score-tabs__legend"{{ with $family }} data-family="{{ . }}"{{ end }}>
+      <div class="score-tabs__legend-col">
+        <span class="score-tabs__legend-item">
+          <span class="score-tabs__legend-swatch score-tabs__legend-swatch--top" aria-hidden="true"></span>
+          <span>{{ $topLabel }} (top)</span>
+        </span>
+        <span class="score-tabs__legend-item">
+          <span class="score-tabs__legend-swatch score-tabs__legend-swatch--bottom" aria-hidden="true"></span>
+          <span>{{ $bottomLabel }} (bottom)</span>
+        </span>
+      </div>
+    </div>
+    {{- if or $model $task }}
+    <div class="pair-breakdown__identity">
+      {{- with $model }}
+      <div class="score-tabs__model-row">
+        {{- with $family }}
+        <span class="score-tabs__model-icon score-tabs__model-icon--{{ . }}" aria-hidden="true"></span>
+        {{- end }}
+        <span class="score-tabs__model-name pair-breakdown__model">{{ . }}</span>
+        {{- with $effort }}
+        <span class="score-tabs__effort-tag">{{ . }}</span>
+        {{- end }}
+      </div>
+      {{- end }}
+      {{- with $task }}
+      <span class="pair-breakdown__task">{{ . }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+  </div>
+  <div class="score-tabs__table-wrap"{{ with $family }} data-family="{{ . }}"{{ end }}>
+    <table aria-label="{{ $label }}">
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">{{ $comparisonHeader }}</th>
+        </tr>
+      </thead>
+      <tbody>{{ .Inner }}</tbody>
+    </table>
+  </div>
+  {{- with $caption }}
+  <p class="score-tabs__caption">{{ $.Page.RenderString . }}</p>
+  {{- end }}
+</section>
