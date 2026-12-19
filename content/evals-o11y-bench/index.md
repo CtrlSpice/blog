@@ -232,17 +232,23 @@ That is why the table below has three tabs.
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
-Across most pairs, `otel-desktop-viewer` matches or beats Grafana while using 20% to 75% fewer tokens.
-Where Grafana leads on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`), the gaps are small and mostly come down to partial-credit near misses.
-At `none`, `high`, and `max` reasoning effort, DeepSeek V4.1 Flash pulls back ahead.
+Most of the table went my way, and the small gaps on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`) were close partial-credit misses (DeepSeek flips back at its other reasoning settings anyway).
 
-Gemma 4 31B (`low`) actually struggled, which is what I wanted these evals to catch.
-On `otel-desktop-viewer`, it kept tripping over query syntax and stopping early.
-That is why its token count looks deceptively low.
-In a task asking whether a cache incident spread past `user-service`, Gemma guessed the wrong label name on Grafana too.
-Grafana's log tool replied with hints pointing straight to the real labels, so Gemma kept going, checked the deploy logs, and passed.
-On my CLI, a bad flag dumped `--help` and an empty search came back blank, so it stalled before checking those deploy logs.
-Seeing both runs side by side gives me a clear checklist for `otel-desktop-viewer`'s CLI and upcoming MCP server: recovery hints on empty results, pointed error messages, and guided lookup tools before a small model has to write raw SQL.
+Then there is Gemma 4 31B (`low`), which dropped nearly 20 points on `otel-desktop-viewer`.
+That tiny token bar is not a win.
+It just kept hitting syntax walls and quitting early.
+
+Watching both runs side by side on a cache-incident task was humbling.
+Gemma guessed the wrong label name on Grafana too, and Grafana's log tool calmly handed back hints pointing straight to the real labels.
+It followed them, checked the deploy logs, and passed.
+
+On my CLI?
+A bad flag dumped the entire `--help` wall, an empty search came back blank, and a LogQL-flavoured SQL query threw a raw DuckDB parser error.
+Gemma retried the same log command four times in a row and called it a day before ever checking the deploy logs.
+
+Honestly, this is what I wanted the benchmark to catch.
+Big models will happily brute-force raw SQL from a 68-line `SKILL.md`, while a small model exposes every rough edge in your tool.
+My CLI (and the MCP server I am building) should hand back real hints when a search comes up empty instead of a blank table and a shrug.
 
 <!-- WIP: prose edited down to here. Sections below are still draft notes. -->
 
