@@ -6,12 +6,12 @@ description = "(by running Grafana's own benchmark)"
 summary = "(by running Grafana's own benchmark)"
 tags = ['OpenTelemetry', 'otel', 'otel-desktop-viewer', 'duckdb', 'evals', 'o11y-bench', 'grafana', 'prometheus', 'loki', 'tempo', 'mcp-grafana']
 author = 'Mila Ardath'
-# [cover]
-#   image = ""
-#   relative = true
-#   alt = ""
-#   hiddenInSingle = true
-#   hiddenInList = false
+[cover]
+  image = "/images/evals-o11y-bench/cover.png"
+  listImage = "/images/evals-o11y-bench/03-odv-overview-dark.webp"
+  alt = "otel-desktop-viewer Evals overview plotting Pass^k (%) against tokens across 30 imported runs and 8 model families, above the run list and task breakdown for v3-gemini-4-neon-medium-k3."
+  hiddenInSingle = true
+  hiddenInList = false
 +++
 
 <!--
