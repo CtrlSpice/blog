@@ -158,7 +158,7 @@ function createLegend(topLabel, bottomLabel, family = '') {
     makeItem('bottom', `${bottomLabel} (bottom)`)
   );
 
-  legend.append(dotsCol, swatchesCol);
+  legend.append(swatchesCol, dotsCol);
   return legend;
 }
 
@@ -315,7 +315,7 @@ function initTableLayout(container, panels) {
 
   if (isPaired && topLabel && bottomLabel) {
     const bar = container.querySelector('.score-tabs__bar');
-    bar?.append(createLegend(topLabel, bottomLabel, pairedFamily));
+    bar?.prepend(createLegend(topLabel, bottomLabel, pairedFamily));
   }
 
   const defaults = parseDefaults(container.dataset.effortDefaults);

@@ -88,18 +88,23 @@
   display: none;
 }
 
-/* Quiet PaneHeader-style toolbar strip holding tabs (left) and optional legend (right). */
+/* Quiet PaneHeader-style toolbar strip holding legend (left) and tabs (right) on paired tables. */
 .post-content .score-tabs__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.55rem 1rem;
+  width: 100%;
   margin-bottom: 0.65rem;
   padding: 0.45rem 0.65rem;
   background: var(--st-surface);
   border: 1px solid var(--st-border);
   border-radius: var(--radius, 8px);
+}
+
+.post-content .score-tabs[data-effort-mode='column'] .score-tabs__bar {
+  padding-inline: 0.45rem;
 }
 
 .post-content .score-tabs__tablist {
@@ -172,7 +177,7 @@
   font-size: 0.84em;
 }
 
-/* Two side-by-side vertical key stacks rendered once on the right of .score-tabs__bar. */
+/* Two side-by-side vertical key stacks rendered once on the left of .score-tabs__bar. */
 .post-content .score-tabs__legend {
   display: flex;
   flex-direction: row;
@@ -253,16 +258,24 @@
 }
 
 .md-content.post-content .score-tabs[data-effort-mode='column'] table:not(.highlighttable) :is(th, td) {
-  padding: 0.52rem 0.28rem;
+  padding: 0.52rem 0.2rem;
   vertical-align: baseline;
 }
 
 .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td):first-child {
-  padding-inline-start: 0;
+  padding-inline-start: 0.65rem;
 }
 
 .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td):last-child {
-  padding-inline-end: 0;
+  padding-inline-end: 0.65rem;
+}
+
+.md-content.post-content .score-tabs[data-effort-mode='column'] table:not(.highlighttable) :is(th, td):first-child {
+  padding-inline-start: 0.45rem;
+}
+
+.md-content.post-content .score-tabs[data-effort-mode='column'] table:not(.highlighttable) :is(th, td):last-child {
+  padding-inline-end: 0.45rem;
 }
 
 .md-content.post-content .score-tabs table:not(.highlighttable) thead th {
@@ -731,6 +744,7 @@
 
 @media (max-width: 600px) {
   .post-content .score-tabs__legend {
+    order: 2;
     width: 100%;
     padding-top: 0.45rem;
     border-top: 1px solid color-mix(in srgb, var(--st-border) 60%, transparent);
@@ -738,6 +752,10 @@
 }
 
 @media (max-width: 560px) {
+  .post-content .score-tabs__bar {
+    padding-inline: 0.45rem;
+  }
+
   .post-content .score-tabs__tab {
     padding: 0.34rem 0.62rem;
     font-size: 0.82rem;
@@ -753,6 +771,14 @@
 
   .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td) {
     padding: 0.56rem 0.18rem;
+  }
+
+  .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td):first-child {
+    padding-inline-start: 0.45rem;
+  }
+
+  .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td):last-child {
+    padding-inline-end: 0.45rem;
   }
 
   .md-content.post-content .score-tabs table:not(.highlighttable) thead th {
