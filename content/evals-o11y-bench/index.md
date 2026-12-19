@@ -141,13 +141,17 @@ If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI]
 
 ## How otel-desktop-viewer held up on o11y-bench
 
-I ran 19 evals on `otel-desktop-viewer` across 12 models.
-Eleven of those match a model and thinking level from Grafana's published leaderboard, giving us 7 models (11 pairs total) to compare head to head.
+Eleven of my runs match a model and thinking level from Grafana's published leaderboard, so we can compare them head to head.
 
-You will notice three tabs at the top of the table (`Clean-45`, `Reconciled-51`, and `Stock-51`), and they exist for an interesting reason.
-Production backends like Prometheus and Tempo make smart trade-offs for cluster scale, extrapolating rates across scrape windows and bucketing histograms so queries stay fast.
-`otel-desktop-viewer` runs locally on your laptop, so DuckDB just computes exact numbers straight from the raw telemetry.
-On 45 of the 51 tasks, both stacks agree (`Clean-45`), while on the other 6, those approximations put Grafana's expected answer slightly off from the exact count (`Stock-51` vs `Reconciled-51`).
+The table has three tabs because Prometheus, Tempo, and DuckDB do maths differently.
+Prometheus extrapolates rates across scrape windows, and Tempo estimates percentiles from bucketed histograms.
+`otel-desktop-viewer` queries the raw telemetry directly in DuckDB, so it computes exact counts and rates instead.
+
+{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" >}}
+- **Clean-45:** The 45 tasks where both stacks agree.
+- **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number and passed every other check (Grafana keeps its own native scores).
+- **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.
+{{< /lulu-note >}}
 
 {{< score-tabs id="twins-comparison" label="Exact model pair comparison across scoring views" paired=true effortMode="pair" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:high" topLabel="otel-desktop-viewer" bottomLabel="Grafana" caption="Cross-stack tables compare tokens per trial instead of dollars because API prices rose between Grafana's runs and mine, inference providers differ, and several Grafana runs have no recorded cost." >}}
 {{< score-tab label="Clean-45" >}}
@@ -229,12 +233,6 @@ On 45 of the 51 tasks, both stacks agree (`Clean-45`), while on the other 6, tho
 | Gemma 4 31B@low | Grafana | 56.9% | 281.7k |
 {{< /score-tab >}}
 {{< /score-tabs >}}
-
-{{< score-note summary="How Clean-45, Reconciled-51, and Stock-51 differ" >}}
-- **Clean-45** (`45` tasks, `135` trials per run): All shared telemetry tasks with no Prometheus or Tempo rate-math conflict against raw generated telemetry.
-- **Reconciled-51** (`51` tasks, `153` trials per run): Applies deterministic offline reconciliation (`1.5%` relative tolerance), flipping a trial from `0` to `1` only when the agent quoted the exact raw-seed value and passed every other rubric criterion. Grafana rows keep their native `Stock-51` score because Grafana runs are graded against Grafana's own Prometheus and Tempo targets.
-- **Stock-51** (`51` tasks, `153` trials per run): Unadjusted scores from upstream `grading/helpers.py`, including the `6` mismatch tasks where Prometheus `extrapolatedRate()`, mid-window series creation, `1m` subquery rounding, or Tempo histogram approximation diverges from exact raw DuckDB counts.
-{{< /score-note >}}
 
 {{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) with one grading error excluded. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with zero exceptions." >}}
 {{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
