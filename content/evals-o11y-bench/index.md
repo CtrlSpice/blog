@@ -238,11 +238,18 @@ Then there is Gemma 4 31B (`low`), which dropped nearly 20 points on `otel-deskt
 That tiny token bar is not a win.
 It just kept hitting syntax walls and quitting early.
 
-In a cache-incident task, Gemma guessed the wrong label name on Grafana too, and Grafana's log tool returned hints pointing straight to the real labels.
-It followed them, checked the deploy logs, and passed.
+Comparing both runs on a cache-incident task shows why:
 
-On my CLI, a wrong flag dumped the full `--help` text and an empty search came back blank.
-With nothing pointing it in the right direction, Gemma got stuck retrying the same log search four times and stopped before checking the deploy logs.
+{{< screenshot-slide
+  src="/images/evals-o11y-bench/08-odv-gemma-compare-dark.webp"
+  lightSrc="/images/evals-o11y-bench/08-odv-gemma-compare-light.webp"
+  width="3360"
+  height="1920"
+  caption="Comparing `v3-gemma-4-31b-it-low-k3` (0.76) and `grafana-gemma-4-31b-it-low-k3` (1.00, 3/3 pass) on `cache-incident-blast-radius` inside `otel-desktop-viewer`."
+  alt="otel-desktop-viewer Compare view for cache-incident-blast-radius pairing v3-gemma-4-31b-it-low-k3 (38 steps, reward 0.76, blue bars) with grafana-gemma-4-31b-it-low-k3 (42 steps, reward 1.00, 3/3 pass, pink bars). Trial 3 of the viewer run shows skill followed by two --where log calls, a services call, and seven repeated SQL query calls scoring 0.66. Trial 1 of the Grafana run shows list_datasources, query_loki_logs with app=user-service, list_loki_label_names, and list_loki_label_values scoring 1.00 (Pass)." >}}
+
+On Grafana, guessing the wrong label returned hints pointing straight to the real ones, so Gemma kept going and checked the deploy logs.
+On my CLI, a wrong flag dumped `--help` and an empty search came back blank, leaving it stuck retrying the same log search four times before quitting early.
 
 Honestly, this is what I wanted the benchmark to catch.
 Big models will happily brute-force raw SQL from a 68-line `SKILL.md`, while a small model exposes every rough edge in your tool.

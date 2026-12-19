@@ -46,6 +46,27 @@
   box-shadow: none;
 }
 
+figure.screenshot-slide--themed {
+  margin-block: var(--content-gap);
+}
+
+figure.screenshot-slide--themed > a {
+  display: block;
+  box-shadow: none;
+}
+
+figure.screenshot-slide--themed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+}
+
+figure.screenshot-slide--themed > figcaption {
+  margin-top: 0.5rem;
+}
+
 .screenshot-slide--themed .screenshot-slide__light {
   display: none;
 }
