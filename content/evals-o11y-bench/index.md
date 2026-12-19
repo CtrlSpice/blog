@@ -50,7 +50,7 @@ Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
 {{< /lulu-note >}}
 
-### Alright, so what is Harbor?
+## Alright, so what is Harbor?
 
 [Harbor](https://harborframework.com) is an open-source test runner for AI agents.
 Grafana used it for `o11y-bench`, so I did too.
@@ -71,67 +71,70 @@ Each time a task runs, Harbor spins up a fresh Docker container, hands the quest
 ```
 
 Harbor writes every tool call, token count, and grade to a local folder.
-One command pulls the whole run into `otel-desktop-viewer`:
+You can browse one run at a time with `harbor view`.
+Comparing runs across models (or lining my results up next to Grafana's) meant a lot of clicking between tabs and folders.
+One command pulls everything into `otel-desktop-viewer`, right next to the telemetry the agent queried:
 
 ```sh
 otel-desktop-viewer import ./harbor-job
 ```
 
-## From Harbor to otel-desktop-viewer
+Here is the same run in `otel-desktop-viewer` and `harbor view`, followed by a closer look at the workspace.
 
-Out of the box, `harbor view` browses one local jobs folder at a time.
-You can filter a run's rollouts to a task, open a single trial, and inspect its reward, tokens, timing, and trajectory.
-Comparing 19 of my runs beside 11 from Grafana's published leaderboard means bouncing between folders, scripts, and web tables.
-
-Once you import those same runs into `otel-desktop-viewer`, all 30 sit in one workspace next to the telemetry they queried.
-These six screenshots follow one run (`v3-gemini-4-neon-medium-k3`), one task (`traceql-cross-service-analysis`), and one trial (`mtBc4Xi`) from Harbor into the viewer and straight to the trace it cited.
-
-{{< screenshot-gallery label="From Harbor to otel-desktop-viewer across one shared trial and trace" >}}
-  {{< screenshot-slide
+{{< screenshot-flip label="Comparing otel-desktop-viewer and harbor view on the same run" >}}
+  {{< screenshot-flip-pane
+    label="otel-desktop-viewer"
+    src="/images/evals-o11y-bench/03-odv-overview-dark.webp"
+    lightSrc="/images/evals-o11y-bench/03-odv-overview-light.webp"
+    width="3360"
+    height="1920"
+    caption="All 30 runs plotted by Pass^k (%) against tokens, with the run list and task breakdown for `v3-gemini-4-neon-medium-k3` below."
+    alt="otel-desktop-viewer Evals overview with the right inspector collapsed, plotting Pass^k (%) against total tokens across 30 runs from Claude, DeepSeek, Gemini, Gemma, GLM, GPT, MiniMax, and Qwen with family icons, above the run list sorted by Pass Rate and the case table for v3-gemini-4-neon-medium-k3." >}}
+  {{< screenshot-flip-pane
+    label="harbor view"
     src="/images/evals-o11y-bench/01-harbor-rollouts-dark.webp"
     lightSrc="/images/evals-o11y-bench/01-harbor-rollouts-light.webp"
     width="1680"
     height="960"
-    caption="harbor view: Rollouts for v3-gemini-4-neon-medium-k3 filtered to traceql-cross-service-analysis (3 passing trials)."
+    caption="The same run in `harbor view`, filtered down to the 3 passing trials for `traceql-cross-service-analysis`."
     alt="Harbor view Rollouts tab for v3-gemini-4-neon-medium-k3 filtered to traceql-cross-service-analysis, showing three opencode gemini-4-neon trials (6VY3N6J, Dof8MU4, and mtBc4Xi), all scoring 1.00 with durations from 1m 45s to 2m 4s and costs from $0.15 to $0.20." >}}
-  {{< screenshot-slide
-    src="/images/evals-o11y-bench/02-harbor-trajectory-dark.webp"
-    lightSrc="/images/evals-o11y-bench/02-harbor-trajectory-light.webp"
-    width="1680"
-    height="960"
-    caption="harbor view: Trajectory summary for traceql-cross-service-analysis__mtBc4Xi (98,290 tokens, $0.15, 1m 45s)."
-    alt="Harbor view Trajectory tab for trial traceql-cross-service-analysis__mtBc4Xi showing reward 1.00, cost $0.15, a token bar totalling 98,290 tokens, a timing bar totalling 1m 45s, and step 1 of the 8-step trajectory." >}}
-  {{< screenshot-slide
-    src="/images/evals-o11y-bench/03-odv-overview-dark.webp"
-    lightSrc="/images/evals-o11y-bench/03-odv-overview-light.webp"
-    width="1680"
-    height="960"
-    caption="otel-desktop-viewer: Evals overview comparing Pass^k (%) against tokens across all 30 imported runs."
-    alt="otel-desktop-viewer Evals overview with the right inspector collapsed, plotting Pass^k (%) against total tokens across 30 runs from Claude, DeepSeek, Gemini, Gemma, GLM, GPT, MiniMax, and Qwen, above the run list and case table for v3-gemini-4-neon-medium-k3." >}}
-  {{< screenshot-slide
-    src="/images/evals-o11y-bench/04-odv-compare-dark.webp"
-    lightSrc="/images/evals-o11y-bench/04-odv-compare-light.webp"
-    width="1680"
-    height="960"
-    caption="otel-desktop-viewer: Compare view pairing v3-gemini-4-neon-medium-k3 (purple) against v3-qwen3-8-max-medium-k3 (orange)."
-    alt="otel-desktop-viewer Compare view with the left sidebar collapsed, showing purple bars for v3-gemini-4-neon-medium-k3 and orange bars for v3-qwen3-8-max-medium-k3. traceql-cross-service-analysis is expanded at 22 steps vs 32 steps with both runs at 1.00 (3/3 pass), alongside the Results pane showing reward, shared prompt, and Neon's output." >}}
-  {{< screenshot-slide
-    src="/images/evals-o11y-bench/05-odv-trial-dark.webp"
-    lightSrc="/images/evals-o11y-bench/05-odv-trial-light.webp"
-    width="1680"
-    height="960"
-    caption="otel-desktop-viewer: Trial 3 (mtBc4Xi) with folded bash groups, token breakdown, cost, and the cited trace ID."
-    alt="otel-desktop-viewer Trial 3 detail for traceql-cross-service-analysis with the left sidebar collapsed. The tree expands folded tool-call groups including skill, bash [2], bash [4], and the google/gemini-4-neon response. The right pane shows cited trace ID d3968e161942dfcfb46eb31405e6bdcb, duration 1.8 minutes, 98,290 tokens (96,052 in, 2,238 out, 69,278 cached), and cost $0.1454." >}}
-  {{< screenshot-slide
-    src="/images/evals-o11y-bench/06-odv-trace-dark.webp"
-    lightSrc="/images/evals-o11y-bench/06-odv-trace-light.webp"
-    width="1680"
-    height="960"
-    caption="otel-desktop-viewer: Waterfall for cited trace d3968e161942dfcfb46eb31405e6bdcb with order-service at 10.982 s."
-    alt="otel-desktop-viewer Traces waterfall for trace d3968e161942dfcfb46eb31405e6bdcb with the left sidebar collapsed, showing four unclipped spans: POST /api/orders in webapp (15.253 s), route /api/orders in api-gateway (13.728 s), selected handle POST /api/orders in order-service (10.982 s), and call payment-service in payment-service (25.000 ms), plus the Span properties pane." >}}
-{{< /screenshot-gallery >}}
+{{< /screenshot-flip >}}
 
-I used Harbor here to match Grafana's setup.
+{{< spotlight-grid label="Closer look at the Evals workspace" >}}
+  {{< spotlight-tile
+    title="Pareto scatter"
+    src="/images/evals-o11y-bench/04-odv-pareto-dark.webp"
+    lightSrc="/images/evals-o11y-bench/04-odv-pareto-light.webp"
+    width="3360"
+    height="1920"
+    caption="Pass^k (%) vs tokens across all 30 runs and 8 model families."
+    alt="Standalone Pareto scatter plot from otel-desktop-viewer Evals plotting Pass^k (%) against Tokens across 30 runs in 8 model families (Claude 2, DeepSeek 9, Gemini 2, Gemma 2, GLM 1, GPT 2, MiniMax 2, Qwen 10) with family icons and dropdown selectors." >}}
+  {{< spotlight-tile
+    title="Compare tree"
+    src="/images/evals-o11y-bench/05-odv-compare-tree-dark.webp"
+    lightSrc="/images/evals-o11y-bench/05-odv-compare-tree-light.webp"
+    width="3360"
+    height="1920"
+    caption="Expanded runs, trials, and folded steps side by side on one task."
+    alt="otel-desktop-viewer Compare view for traceql-cross-service-analysis with blue bars for v3-gemini-4-neon-medium-k3 (22 steps, $0.5234) and mauve bars for v3-qwen3-8-max-medium-k3 (32 steps, $0.2430), expanded through trials and folded tool-call steps with Cost USD unclipped." >}}
+  {{< spotlight-tile
+    title="Compare results"
+    src="/images/evals-o11y-bench/06-odv-compare-results-dark.webp"
+    lightSrc="/images/evals-o11y-bench/06-odv-compare-results-light.webp"
+    width="3360"
+    height="1920"
+    caption="Shared prompt and rendered Trial 3 outputs side by side."
+    alt="Widened otel-desktop-viewer Compare Results pane in Read mode for Trial 3 of traceql-cross-service-analysis, showing reward, shared prompt, tags, note field, and side-by-side rendered outputs for v3-gemini-4-neon-medium-k3 and v3-qwen3-8-max-medium-k3." >}}
+  {{< spotlight-tile
+    title="Referenced traces"
+    src="/images/evals-o11y-bench/07-odv-referenced-traces-dark.webp"
+    lightSrc="/images/evals-o11y-bench/07-odv-referenced-traces-light.webp"
+    width="3360"
+    height="1920"
+    caption="Cited trace IDs resolve to clickable trace and log links."
+    alt="otel-desktop-viewer Trial 3 detail card for v3-qwen3-8-max-medium-k3 on traceql-cross-service-analysis showing reward 1.00 (Pass), output citing trace d3968e161942dfcfb46eb31405e6bdcb, and the referenced_traces row directly underneath with a clickable POST /api/orders trace link and a correlated log icon for 3 logs, followed by duration, tokens, cost, and input." >}}
+{{< /spotlight-grid >}}
+
 `otel-desktop-viewer` also imports runs from [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
 
 ## How otel-desktop-viewer held up on o11y-bench

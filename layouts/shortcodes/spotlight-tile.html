@@ -1,0 +1,25 @@
+{{- $title := .Get "title" -}}
+{{- $src := .Get "src" -}}
+{{- $lightSrc := .Get "lightSrc" -}}
+{{- $width := .Get "width" -}}
+{{- $height := .Get "height" -}}
+{{- $caption := .Get "caption" -}}
+{{- $alt := .Get "alt" | default "" -}}
+<figure class="spotlight-tile{{ if $lightSrc }} spotlight-tile--themed{{ end }}">
+  {{- if $lightSrc }}
+  <a class="spotlight-tile__link spotlight-tile__dark" href="{{ $src }}"><img class="spotlight-tile__img" src="{{ $src }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+  <a class="spotlight-tile__link spotlight-tile__light" href="{{ $lightSrc }}"><img class="spotlight-tile__img" src="{{ $lightSrc }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+  {{- else }}
+  <a class="spotlight-tile__link" href="{{ $src }}"><img class="spotlight-tile__img" src="{{ $src }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+  {{- end }}
+  {{- if or $title $caption }}
+  <figcaption class="spotlight-tile__meta">
+    {{- with $title }}
+    <span class="spotlight-tile__title">{{ . }}</span>
+    {{- end }}
+    {{- with $caption }}
+    <span class="spotlight-tile__caption">{{ $.Page.RenderString . }}</span>
+    {{- end }}
+  </figcaption>
+  {{- end }}
+</figure>
