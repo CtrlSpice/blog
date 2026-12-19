@@ -234,11 +234,18 @@ That is why the table below has three tabs.
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
-<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
+Across most pairs, `otel-desktop-viewer` matches or beats Grafana while using 20% to 75% fewer tokens.
+Where Grafana leads on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`), the gaps are small and mostly come down to partial-credit near misses.
+At `none`, `high`, and `max` reasoning effort, DeepSeek V4.1 Flash pulls back ahead.
 
-1. Where Grafana leads (outline notes to expand):
-   - 1a. `gemma-4-31b-it@low` trails by 19.2 points.
-   - 1b. `claude-haiku-5-5@high` and `deepseek-v4.1-flash@low` trade pass points for lower token use.
+Gemma 4 31B (`low`) is a different story, and the exact reason I run evals to improve my own tool.
+On `otel-desktop-viewer`, it kept tripping over query syntax and stopping early, which is why its token count looks deceptively low.
+In a task asking whether a cache incident spread past `user-service`, Gemma guessed the wrong label name on Grafana too.
+Grafana's log tool replied with hints pointing straight to the real labels, so Gemma kept going, checked the deploy logs, and passed.
+On my CLI, a bad flag dumped `--help` and an empty search came back blank, so it stalled before checking those deploy logs.
+Seeing both runs side by side gives me a clear checklist for `otel-desktop-viewer`'s CLI and upcoming MCP server: recovery hints on empty results, pointed error messages, and guided lookup tools before a small model has to write raw SQL.
+
+<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
 
 ## Why one database uses fewer tokens
 
