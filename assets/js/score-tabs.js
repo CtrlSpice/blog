@@ -144,31 +144,21 @@ function createLegend(topLabel, bottomLabel, family = '') {
     return item;
   };
 
-  const makeSep = () => {
-    const sep = document.createElement('span');
-    sep.className = 'score-tabs__legend-sep';
-    sep.setAttribute('aria-hidden', 'true');
-    sep.textContent = '·';
-    return sep;
-  };
-
-  const row1 = document.createElement('div');
-  row1.className = 'score-tabs__legend-row';
-  row1.append(
-    makeItem('top', `${topLabel} (top)`),
-    makeSep(),
-    makeItem('bottom', `${bottomLabel} (bottom)`)
-  );
-
-  const row2 = document.createElement('div');
-  row2.className = 'score-tabs__legend-row';
-  row2.append(
+  const dotsCol = document.createElement('div');
+  dotsCol.className = 'score-tabs__legend-col';
+  dotsCol.append(
     makeDotItem('ahead', '+5 pts or more'),
-    makeSep(),
     makeDotItem('behind', '-5 pts or more')
   );
 
-  legend.append(row1, row2);
+  const swatchesCol = document.createElement('div');
+  swatchesCol.className = 'score-tabs__legend-col';
+  swatchesCol.append(
+    makeItem('top', `${topLabel} (top)`),
+    makeItem('bottom', `${bottomLabel} (bottom)`)
+  );
+
+  legend.append(dotsCol, swatchesCol);
   return legend;
 }
 

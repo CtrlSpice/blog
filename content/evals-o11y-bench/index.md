@@ -154,7 +154,7 @@ That difference is why the table below has three tabs:
 - **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.
 {{< /lulu-note >}}
 
-{{< score-tabs id="twins-comparison" label="Exact model pair comparison across scoring views" paired=true effortMode="pair" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:high" topLabel="otel-desktop-viewer" bottomLabel="Grafana" caption="Cross-stack tables compare tokens per trial instead of dollars because API prices rose between Grafana's runs and mine, inference providers differ, and several Grafana runs have no recorded cost." >}}
+{{< score-tabs id="twins-comparison" label="Exact model pair comparison across scoring views" paired=true effortMode="pair" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:high" topLabel="otel-desktop-viewer" bottomLabel="Grafana" caption="Cross-stack tables compare tokens per trial instead of dollars because API prices fluctuate, inference providers differ, and several Grafana runs have no recorded cost." >}}
 {{< score-tab label="Clean-45" >}}
 | Model | Stack | Pass@1 | Pass^3 | Tokens / trial |
 | --- | --- | ---: | ---: | ---: |

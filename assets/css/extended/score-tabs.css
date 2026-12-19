@@ -172,12 +172,13 @@
   font-size: 0.84em;
 }
 
-/* Compact two-row key/legend rendered once on the right of .score-tabs__bar. */
+/* Two side-by-side vertical key stacks rendered once on the right of .score-tabs__bar. */
 .post-content .score-tabs__legend {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.16rem;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.45rem 1rem;
   margin: 0;
   color: var(--st-subtle);
   font-size: 0.75rem;
@@ -185,12 +186,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.post-content .score-tabs__legend-row {
+.post-content .score-tabs__legend-col {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.15rem 0.45rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
 }
 
 .post-content .score-tabs__legend-item {
@@ -223,11 +223,6 @@
   background: color-mix(in srgb, var(--st-family-color) 34%, transparent);
 }
 
-.post-content .score-tabs__legend-sep {
-  color: var(--st-muted);
-  line-height: 1;
-}
-
 .post-content .score-tabs__table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -251,7 +246,6 @@
   white-space: nowrap;
   vertical-align: top;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--st-border) 50%, transparent);
 }
 
 .md-content.post-content .score-tabs[data-effort-mode='column'] .score-tabs__table-wrap table {
@@ -261,7 +255,6 @@
 .md-content.post-content .score-tabs[data-effort-mode='column'] table:not(.highlighttable) :is(th, td) {
   padding: 0.52rem 0.28rem;
   vertical-align: baseline;
-  border-bottom-color: color-mix(in srgb, var(--st-border) 45%, transparent);
 }
 
 .md-content.post-content .score-tabs table:not(.highlighttable) :is(th, td):first-child {
@@ -281,11 +274,6 @@
   font-weight: 600;
   letter-spacing: 0.015em;
   border-bottom: 1px solid var(--st-border);
-}
-
-.md-content.post-content .score-tabs table:not(.highlighttable) tbody tr:last-child td,
-.md-content.post-content .score-tabs table:not(.highlighttable) tbody tr.is-group-end td {
-  border-bottom: 0;
 }
 
 @media (hover: hover) {
@@ -744,13 +732,8 @@
 @media (max-width: 600px) {
   .post-content .score-tabs__legend {
     width: 100%;
-    align-items: flex-start;
     padding-top: 0.45rem;
     border-top: 1px solid color-mix(in srgb, var(--st-border) 60%, transparent);
-  }
-
-  .post-content .score-tabs__legend-row {
-    justify-content: flex-start;
   }
 }
 
