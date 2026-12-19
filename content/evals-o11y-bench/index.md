@@ -20,8 +20,8 @@ Audience:
 - Secondary reader: Observability, SRE, and AI-eval engineers (including Grafana folks) who will scrutinize methodology and numbers. Score-tabbed tables, collapsible reconciliation notes, and "Keeping the test fair" give them every receipt without slowing down the main read.
 -->
 
-So, [my local OpenTelemetry viewer](https://github.com/CtrlSpice/otel-desktop-viewer) does evals now.
-With [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0), you get one binary on your laptop to inspect your telemetry and compare agent runs in the same place.
+So, [`otel-desktop-viewer`](https://github.com/CtrlSpice/otel-desktop-viewer) does evals now.
+With [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0), you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place.
 
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
@@ -29,7 +29,7 @@ I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) 
 Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%), with comparable pass rates on both stacks.
 
 Except Gemma 4 31B.
-Little Gemma chose violence.
+Little Gemma chose violence, but more on that later.
 
 ## What on earth is an o11y-bench?
 
