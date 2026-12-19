@@ -288,7 +288,7 @@ Context barely moved from `7.9k` to `11.1k`.
 Putting everything in one database also means that when `otel-desktop-viewer` gets an MCP server, it only needs a handful of tools instead of one toolset per service.
 
 One laptop running DuckDB is not trying to replace a production Grafana cluster.
-Still, a single machine already handles six full days of ORCA-Bench microservice telemetry cleanly, which is plenty for local dev, CI evals, and multi-day incident windows.
+Still, a single machine already handles days of microservice telemetry cleanly, which is plenty for local dev, CI evals, and incident windows.
 One local tool goes a lot further than I expected.
 
 <!-- WIP: prose edited down to here. Sections below are still draft notes. -->
