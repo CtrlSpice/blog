@@ -355,4 +355,4 @@ Seeing both runs side by side gives me a clear checklist for `otel-desktop-viewe
 
 ## What's next
 
-1. Upcoming `otel-desktop-viewer` MCP server (inline telemetry visuals, recovery hints, and guided lookup tools shaped by these evals).
+1. Using `o11y-bench` to test and improve `otel-desktop-viewer`'s upcoming MCP server (no premature feature previews).
