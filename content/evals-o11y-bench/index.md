@@ -141,13 +141,14 @@ If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI]
 
 ## How otel-desktop-viewer held up on o11y-bench
 
-Eleven of my runs match a model and thinking level from Grafana's published leaderboard, so we can compare them head to head.
+Eleven of my runs match a model and reasoning effort from Grafana's published leaderboard, so we can compare them head to head.
+First, though, we need to talk about the maths.
 
-The table has three tabs because Prometheus, Tempo, and DuckDB do maths differently.
 Prometheus extrapolates rates across scrape windows, and Tempo estimates percentiles from bucketed histograms.
 `otel-desktop-viewer` queries the raw telemetry directly in DuckDB, so it computes exact counts and rates instead.
+That difference is why the table below has three tabs:
 
-{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" >}}
+{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" side="right" >}}
 - **Clean-45:** The 45 tasks where both stacks agree.
 - **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number and passed every other check (Grafana keeps its own native scores).
 - **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.
@@ -237,7 +238,7 @@ Prometheus extrapolates rates across scrape windows, and Tempo estimates percent
 {{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) with one grading error excluded. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with zero exceptions." >}}
 {{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
 {{< score-tab label="Clean-45" note="45 shared tasks with no Prometheus or Tempo rate-math conflict (135 attempts per run)." >}}
-| Model | Thinking | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
+| Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 98.5% | 95.6% | 166.2k | $36.68 |
 | Gemini 4 Hydrogen | `low` | 86.6% | 80.0% | 67.0k | $9.71 |
@@ -260,7 +261,7 @@ Prometheus extrapolates rates across scrape windows, and Tempo estimates percent
 | GLM 5.3 Flash | `high` | 85.2% | 71.1% | 186.4k | $1.51 |
 {{< /score-tab >}}
 {{< score-tab label="Reconciled-51" note="51 shared tasks (153 attempts per run) after deterministic 1.5% relative-tolerance reconciliation." >}}
-| Model | Thinking | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
+| Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 96.1% | 92.2% | 166.2k | $36.68 |
 | Gemini 4 Hydrogen | `low` | 85.5% | 78.4% | 67.0k | $9.71 |
@@ -283,7 +284,7 @@ Prometheus extrapolates rates across scrape windows, and Tempo estimates percent
 | GLM 5.3 Flash | `high` | 79.1% | 64.7% | 186.4k | $1.51 |
 {{< /score-tab >}}
 {{< score-tab label="Stock-51" note="51 shared tasks (153 attempts per run) scored against unmodified Prometheus and Tempo QueryFact targets." >}}
-| Model | Thinking | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
+| Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 88.9% | 86.3% | 166.2k | $36.68 |
 | Gemini 4 Hydrogen | `low` | 78.3% | 72.5% | 67.0k | $9.71 |

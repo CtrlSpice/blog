@@ -88,27 +88,35 @@
   display: none;
 }
 
-/* Segmented tab strip integrated flush with the table's left edge. */
+/* Quiet PaneHeader-style toolbar strip holding tabs (left) and optional legend (right). */
 .post-content .score-tabs__bar {
-  margin-bottom: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+  margin-bottom: 0.65rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  border-radius: var(--radius, 8px);
 }
 
 .post-content .score-tabs__tablist {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 2px;
+  gap: 0.25rem;
   max-width: 100%;
-  padding: 3px;
-  background: var(--st-surface);
-  border: 1px solid var(--st-border);
-  border-radius: var(--radius, 8px);
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 
 .post-content .score-tabs__tab {
-  padding: 0.36rem 0.78rem;
+  padding: 0.36rem 0.72rem;
   border: 1px solid transparent;
-  border-radius: calc(var(--radius, 8px) - 3px);
+  border-radius: calc(var(--radius, 8px) - 2px);
   color: var(--st-subtle);
   background: transparent;
   font-size: 0.86rem;
@@ -164,28 +172,38 @@
   font-size: 0.84em;
 }
 
-/* Quiet inline key/legend bar linking top/bottom stacked values and bars. */
+/* Compact two-row key/legend rendered once on the right of .score-tabs__bar. */
 .post-content .score-tabs__legend {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.16rem;
+  margin: 0;
+  color: var(--st-subtle);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-content .score-tabs__legend-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3rem 0.55rem;
-  margin: 0 0 0.65rem;
-  color: var(--st-subtle);
-  font-size: 0.8rem;
-  line-height: 1.35;
+  justify-content: flex-end;
+  gap: 0.15rem 0.45rem;
 }
 
 .post-content .score-tabs__legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  white-space: nowrap;
 }
 
 .post-content .score-tabs__legend-swatch {
   flex: none;
-  width: 16px;
-  height: 0.5rem;
+  width: 14px;
+  height: 7px;
   border-radius: 9999px;
 }
 
@@ -207,6 +225,7 @@
 
 .post-content .score-tabs__legend-sep {
   color: var(--st-muted);
+  line-height: 1;
 }
 
 .post-content .score-tabs__table-wrap {
@@ -722,6 +741,19 @@
   margin-top: 0.35rem;
 }
 
+@media (max-width: 600px) {
+  .post-content .score-tabs__legend {
+    width: 100%;
+    align-items: flex-start;
+    padding-top: 0.45rem;
+    border-top: 1px solid color-mix(in srgb, var(--st-border) 60%, transparent);
+  }
+
+  .post-content .score-tabs__legend-row {
+    justify-content: flex-start;
+  }
+}
+
 @media (max-width: 560px) {
   .post-content .score-tabs__tab {
     padding: 0.34rem 0.62rem;
@@ -730,10 +762,6 @@
 
   .post-content .score-tabs__note-line {
     font-size: 0.84rem;
-  }
-
-  .post-content .score-tabs__legend {
-    font-size: 0.78rem;
   }
 
   .md-content.post-content .score-tabs__table-wrap table {

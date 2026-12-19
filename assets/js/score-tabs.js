@@ -93,7 +93,7 @@ function createEffortGroup(model, efforts, activeEffort, onSelect) {
   const group = document.createElement('div');
   group.className = 'score-tabs__effort-group';
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', `Thinking effort for ${model}`);
+  group.setAttribute('aria-label', `Reasoning effort for ${model}`);
 
   for (const effort of efforts) {
     const btn = document.createElement('button');
@@ -152,15 +152,23 @@ function createLegend(topLabel, bottomLabel, family = '') {
     return sep;
   };
 
-  legend.append(
+  const row1 = document.createElement('div');
+  row1.className = 'score-tabs__legend-row';
+  row1.append(
     makeItem('top', `${topLabel} (top)`),
     makeSep(),
-    makeItem('bottom', `${bottomLabel} (bottom)`),
-    makeSep(),
+    makeItem('bottom', `${bottomLabel} (bottom)`)
+  );
+
+  const row2 = document.createElement('div');
+  row2.className = 'score-tabs__legend-row';
+  row2.append(
     makeDotItem('ahead', '+5 pts or more'),
     makeSep(),
     makeDotItem('behind', '-5 pts or more')
   );
+
+  legend.append(row1, row2);
   return legend;
 }
 
@@ -316,12 +324,8 @@ function initTableLayout(container, panels) {
     : '';
 
   if (isPaired && topLabel && bottomLabel) {
-    for (const panel of panels) {
-      const tableWrap = panel.querySelector('.score-tabs__table-wrap');
-      if (tableWrap) {
-        panel.insertBefore(createLegend(topLabel, bottomLabel, pairedFamily), tableWrap);
-      }
-    }
+    const bar = container.querySelector('.score-tabs__bar');
+    bar?.append(createLegend(topLabel, bottomLabel, pairedFamily));
   }
 
   const defaults = parseDefaults(container.dataset.effortDefaults);
