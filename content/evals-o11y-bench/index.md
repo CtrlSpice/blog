@@ -44,7 +44,7 @@ Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`.
 I skipped the other 13, which test Grafana-specific features like building dashboards and managing datasources.
 Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 
-{{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" >}}
+{{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" collapsible=true >}}
 - **k = 3:** Every task runs 3 times. Across 51 tasks, that is 153 attempts.
 - **Pass@1:** How often a single attempt passes. If 102 of 153 attempts pass, Pass@1 is 66.7%.
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
@@ -137,8 +137,6 @@ And, I mean, look at it:
 I used Harbor here to match `o11y-bench`, and it does a solid job (despite missing a U 🇨🇦).
 If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
 
-<!-- WIP: restart here tomorrow (drafted results intro and removed #twins-comparison tab notes, review and continue from this section). -->
-
 ## So? How did otel-desktop-viewer do?
 
 Eleven of my runs match a model and reasoning effort from Grafana's published leaderboard, so we can compare them head to head.
@@ -146,9 +144,10 @@ First, though, we need to talk about the maths.
 
 Prometheus extrapolates rates across scrape windows, and Tempo estimates percentiles from bucketed histograms.
 `otel-desktop-viewer` queries the raw telemetry directly in DuckDB, so it computes exact counts and rates instead.
-That difference is why the table below has three tabs:
+`o11y-bench`'s answer key expects Grafana's estimates, so on 6 tasks an agent can nail the exact number and still get marked wrong.
+That is why the table below has three tabs.
 
-{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" side="right" >}}
+{{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" side="right" collapsible=true >}}
 - **Clean-45:** The 45 tasks where both stacks agree.
 - **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number and passed every other check (Grafana keeps its own native scores).
 - **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.
@@ -235,6 +234,42 @@ That difference is why the table below has three tabs:
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
+<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
+
+1. Where Grafana leads (outline notes to expand):
+   - 1a. `gemma-4-31b-it@low` trails by 19.2 points.
+   - 1b. `claude-haiku-5-5@high` and `deepseek-v4.1-flash@low` trade pass points for lower token use.
+
+## Why one database uses fewer tokens
+
+1. One real task side by side first:
+   - 1a. Walk through both runs using step tabs.
+   - 1b. Show the difference in discovery calls and retries before any theory.
+2. Why the token gap happens:
+   - 2a. Grafana's stack splits traces, metrics, and logs across separate services and query languages.
+   - 2b. `otel-desktop-viewer` keeps all three in one DuckDB file behind one CLI and one SQL dialect.
+   - 2c. The Grafana runs used established query languages (PromQL, LogQL, TraceQL), whereas the `otel-desktop-viewer` runs learned the CLI cold from `--help` and a 68-line `SKILL.md`.
+3. Scale reality check:
+   - 3a. One machine running `otel-desktop-viewer` already handles six full days of ORCA-Bench microservice telemetry without trouble.
+   - 3b. That covers most dev runs, CI evals, and multi-day incident windows.
+
+## Keeping the test fair
+
+1. What I kept vs skipped:
+   - 1a. Kept all 51 shared telemetry tasks (none of which ask for PromQL, LogQL, or TraceQL).
+   - 1b. Skipped the 13 Grafana-only tasks (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
+2. Prompt parity:
+   - 2a. Same scenario-clock system prompt.
+   - 2b. No spoon-fed CLI flags, just `--help` and the shipped `SKILL.md`.
+3. Setup difference:
+   - 3a. Five running servers and Docker Compose collapsed into a single pre-imported DuckDB file.
+   - 3b. Note plainly where inference providers differed across runs (for example, Grafana ran DeepSeek on Fireworks while I ran `opencode-go`).
+4. Why `Stock-51` sits slightly lower than `Reconciled-51`:
+   - 4a. On six tasks, Prometheus's built-in rate math disagrees with the exact raw events.
+   - 4b. Walk through one clear example in prose (`promql-retry-drain-rate`, quoting the exact task wording beside `0.0100/s` vs `0.0125/s`).
+   - 4c. State in one sentence how the six conflicts were identified and mention the `Stock-51` split once in prose.
+   - 4d. Put all six mismatch tasks in a collapsible note.
+
 {{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) with one grading error excluded. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with zero exceptions." >}}
 {{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
 {{< score-tab label="Clean-45" note="45 shared tasks with no Prometheus or Tempo rate-math conflict (135 attempts per run)." >}}
@@ -308,40 +343,6 @@ That difference is why the table below has three tabs:
 {{< /score-tab >}}
 {{< /score-tabs >}}
 {{< /eval-disclosure >}}
-
-1. Where Grafana leads (outline notes to expand):
-   - 1a. `gemma-4-31b-it@low` trails by 19.2 points.
-   - 1b. `claude-haiku-5-5@high` and `deepseek-v4.1-flash@low` trade pass points for lower token use.
-
-## Why one database uses fewer tokens
-
-1. One real task side by side first:
-   - 1a. Walk through both runs using step tabs.
-   - 1b. Show the difference in discovery calls and retries before any theory.
-2. Why the token gap happens:
-   - 2a. Grafana's stack splits traces, metrics, and logs across separate services and query languages.
-   - 2b. `otel-desktop-viewer` keeps all three in one DuckDB file behind one CLI and one SQL dialect.
-   - 2c. The Grafana runs used established query languages (PromQL, LogQL, TraceQL), whereas the `otel-desktop-viewer` runs learned the CLI cold from `--help` and a 68-line `SKILL.md`.
-3. Scale reality check:
-   - 3a. One machine running `otel-desktop-viewer` already handles six full days of ORCA-Bench microservice telemetry without trouble.
-   - 3b. That covers most dev runs, CI evals, and multi-day incident windows.
-
-## Keeping the test fair
-
-1. What I kept vs skipped:
-   - 1a. Kept all 51 shared telemetry tasks (none of which ask for PromQL, LogQL, or TraceQL).
-   - 1b. Skipped the 13 Grafana-only tasks (7 dashboard-building and 6 API tasks, like listing datasources or editing panels).
-2. Prompt parity:
-   - 2a. Same scenario-clock system prompt.
-   - 2b. No spoon-fed CLI flags, just `--help` and the shipped `SKILL.md`.
-3. Setup difference:
-   - 3a. Five running servers and Docker Compose collapsed into a single pre-imported DuckDB file.
-   - 3b. Note plainly where inference providers differed across runs (for example, Grafana ran DeepSeek on Fireworks while I ran `opencode-go`).
-4. Why `Stock-51` sits slightly lower than `Reconciled-51`:
-   - 4a. On six tasks, Prometheus's built-in rate math disagrees with the exact raw events.
-   - 4b. Walk through one clear example in prose (`promql-retry-drain-rate`, quoting the exact task wording beside `0.0100/s` vs `0.0125/s`).
-   - 4c. State in one sentence how the six conflicts were identified and mention the `Stock-51` split once in prose.
-   - 4d. Put all six mismatch tasks in a collapsible note.
 
 ## Try Evals in v0.10.0
 

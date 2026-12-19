@@ -111,6 +111,7 @@
 }
 
 .post-content .lulu-note__title {
+  display: block;
   margin: 0;
   color: var(--lulu-text);
   font-size: 1rem;
@@ -232,6 +233,111 @@
   border-top: 1px solid var(--lulu-frame-border);
 }
 
+.post-content .lulu-note--collapsible {
+  --lulu-summary-bg: var(--lulu-header-bg);
+}
+
+.post-content .lulu-note--collapsible:has(.lulu-note__summary:hover) {
+  --lulu-summary-bg: color-mix(in srgb, var(--lulu-info) 14%, var(--lulu-surface));
+}
+
+:root[data-theme='dark'] .post-content .lulu-note--collapsible:has(.lulu-note__summary:hover) {
+  --lulu-summary-bg: color-mix(in srgb, var(--lulu-info) 16%, var(--lulu-surface));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .post-content .lulu-note--collapsible:has(.lulu-note__summary:hover) {
+    --lulu-summary-bg: color-mix(in srgb, var(--lulu-info) 16%, var(--lulu-surface));
+  }
+}
+
+.post-content .lulu-note--collapsible > :is(.lulu-note__media, .lulu-note__sprite) {
+  grid-row: 1;
+}
+
+.post-content .lulu-note--collapsible:has(.lulu-note__details:not([open])) > :is(.lulu-note__media, .lulu-note__sprite),
+.post-content .lulu-note--collapsible .lulu-note__details:not([open]) {
+  align-self: center;
+}
+
+.post-content .lulu-note--collapsible .lulu-note__details {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  align-self: start;
+}
+
+.post-content .lulu-note--right.lulu-note--collapsible .lulu-note__details {
+  grid-column: 1;
+}
+
+.post-content .lulu-note--collapsible .lulu-note__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
+  background: var(--lulu-summary-bg);
+  cursor: pointer;
+}
+
+.post-content .lulu-note--collapsible .lulu-note__summary::before {
+  background: var(--lulu-summary-bg);
+}
+
+.post-content .lulu-note--collapsible .lulu-note__summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-content .lulu-note--collapsible .lulu-note__summary:focus-visible {
+  outline: 2px solid var(--lulu-info);
+  outline-offset: -2px;
+}
+
+.post-content .lulu-note--collapsible .lulu-note__details:not([open]) > .lulu-note__summary {
+  border-bottom: 1px solid var(--lulu-frame-border);
+  border-radius: var(--radius, 8px);
+}
+
+.post-content .lulu-note__header-text {
+  min-width: 0;
+}
+
+.post-content .lulu-note__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--lulu-subtle);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.post-content .lulu-note__toggle::after {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  content: '';
+  background: currentcolor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M9 6C9 6 15 10.4189 15 12C15 13.5812 9 18 9 18' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M9 6C9 6 15 10.4189 15 12C15 13.5812 9 18 9 18' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.post-content .lulu-note__details[open] > .lulu-note__summary .lulu-note__toggle::after {
+  transform: rotate(90deg);
+}
+
+.post-content .lulu-note__show-less,
+.post-content .lulu-note__details[open] > .lulu-note__summary .lulu-note__show-more {
+  display: none;
+}
+
+.post-content .lulu-note__details[open] > .lulu-note__summary .lulu-note__show-less {
+  display: inline;
+}
+
 @media (max-width: 560px) {
   .post-content .lulu-note:has(.lulu-note__header) {
     grid-template-columns: auto minmax(0, 1fr);
@@ -308,5 +414,40 @@
 
   .post-content .lulu-note--right:not(:has(.lulu-note__header)) {
     grid-template-columns: minmax(0, 1fr) 56px;
+  }
+
+  .post-content .lulu-note--collapsible .lulu-note__details {
+    display: contents;
+  }
+
+  .post-content .lulu-note--collapsible .lulu-note__details[open]::details-content {
+    display: contents;
+  }
+
+  .post-content .lulu-note--collapsible:has(.lulu-note__header) > :is(.lulu-note__media, .lulu-note__sprite) {
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
+    background: var(--lulu-summary-bg);
+  }
+
+  .post-content .lulu-note--collapsible:has(.lulu-note__details:not([open])) > :is(.lulu-note__media, .lulu-note__sprite) {
+    align-self: stretch;
+    border-bottom: 0;
+  }
+
+  .post-content .lulu-note--collapsible:has(.lulu-note__header) .lulu-note__summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border: 0;
+    border-bottom: 1px solid var(--lulu-rule);
+    border-radius: 0;
+  }
+
+  .post-content .lulu-note--collapsible:has(.lulu-note__header) .lulu-note__details:not([open]) > .lulu-note__summary {
+    border: 0;
+    border-bottom: 0;
+    border-radius: 0;
   }
 }
