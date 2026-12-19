@@ -252,8 +252,9 @@ On Grafana, guessing the wrong label returned hints pointing straight to the rea
 On my CLI, a wrong flag dumped `--help` and an empty search came back blank, leaving it stuck retrying the same log search four times before quitting early.
 
 Honestly, this is what I wanted the benchmark to catch.
-Big models will happily brute-force raw SQL from a 68-line `SKILL.md`, while a small model exposes every rough edge in your tool.
-My CLI (and the MCP server I am building) should hand back real hints when a search comes up empty instead of a blank table and a shrug.
+Big models power through rough tool feedback by dropping straight into SQL, so you never notice the cracks.
+Small models find every one of them.
+When a search comes back empty, my CLI (and the MCP server I am building) should return a hint about what to try next instead of an empty table.
 
 ## Why one local tool uses fewer tokens
 
