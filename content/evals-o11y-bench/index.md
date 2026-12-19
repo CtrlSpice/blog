@@ -250,20 +250,42 @@ Honestly, this is what I wanted the benchmark to catch.
 Big models will happily brute-force raw SQL from a 68-line `SKILL.md`, while a small model exposes every rough edge in your tool.
 My CLI (and the MCP server I am building) should hand back real hints when a search comes up empty instead of a blank table and a shrug.
 
+## Why one local tool uses fewer tokens
+
+Grafana's `o11y-bench` setup runs locally too, spinning up Prometheus, Loki, Tempo, Grafana, and `mcp-grafana` in Docker Compose.
+That mirrors how most production observability stacks work: separate services, separate query languages.
+
+`otel-desktop-viewer` makes a different trade-off: one binary and one DuckDB file holding everything together.
+I wanted to see how far that single-tool design could go.
+
+Part of the token gap is surface area.
+`mcp-grafana` exposes tools for Prometheus, Loki, Tempo, and Grafana itself, so every turn starts 12k to 19k input tokens heavier (`20.2k` vs `7.2k` on Qwen 3.8 Max, `29.5k` vs `10.8k` on Claude Haiku 5.5).
+My runs just hand the agent `bash` and a 68-line `SKILL.md`.
+
+The rest happens once the agent starts querying.
+Take one task where Qwen 3.8 Max passed on both stacks, finding which services and operations had error spans over the last day:
+
+| Metric | `otel-desktop-viewer` | Grafana (`mcp-grafana`) |
+| --- | ---: | ---: |
+| Turn 1 input | `7.9k` | `20.2k` |
+| Discovery and doc calls | `1` (`SKILL.md`) | `4` (`list_datasources` ×2, `get_tempo_traceql_docs` ×2) |
+| Total tool calls | `4` | `15` |
+| Peak context per turn | `11.1k` | `114.2k` |
+| Total tokens | `48.2k` | `779.0k` |
+
+On Grafana, Qwen spent four calls finding datasources and reading TraceQL docs before running a single telemetry query.
+Then Tempo metrics, trace searches, and two raw traces pushed the context window past `107k` before it even checked Loki.
+
+With `otel-desktop-viewer`, DuckDB did the `GROUP BY` inside the database and handed back a small table.
+Context barely moved from `7.9k` to `11.1k`.
+
+Putting everything in one database also means that when `otel-desktop-viewer` gets an MCP server, it only needs a handful of tools instead of one toolset per service.
+
+One laptop running DuckDB is not trying to replace a production Grafana cluster.
+Still, a single machine already handles six full days of ORCA-Bench microservice telemetry cleanly, which is plenty for local dev, CI evals, and multi-day incident windows.
+One local tool goes a lot further than I expected.
+
 <!-- WIP: prose edited down to here. Sections below are still draft notes. -->
-
-## Why one database uses fewer tokens
-
-1. One real task side by side first:
-   - 1a. Walk through both runs using step tabs.
-   - 1b. Show the difference in discovery calls and retries before any theory.
-2. Why the token gap happens:
-   - 2a. Grafana's stack splits traces, metrics, and logs across separate services and query languages.
-   - 2b. `otel-desktop-viewer` keeps all three in one DuckDB file behind one CLI and one SQL dialect.
-   - 2c. The Grafana runs used established query languages (PromQL, LogQL, TraceQL), whereas the `otel-desktop-viewer` runs learned the CLI cold from `--help` and a 68-line `SKILL.md`.
-3. Scale reality check:
-   - 3a. One machine running `otel-desktop-viewer` already handles six full days of ORCA-Bench microservice telemetry without trouble.
-   - 3b. That covers most dev runs, CI evals, and multi-day incident windows.
 
 ## Keeping the test fair
 
