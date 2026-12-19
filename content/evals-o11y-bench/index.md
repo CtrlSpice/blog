@@ -238,13 +238,11 @@ Then there is Gemma 4 31B (`low`), which dropped nearly 20 points on `otel-deskt
 That tiny token bar is not a win.
 It just kept hitting syntax walls and quitting early.
 
-Watching both runs side by side on a cache-incident task was humbling.
-Gemma guessed the wrong label name on Grafana too, and Grafana's log tool calmly handed back hints pointing straight to the real labels.
+In a cache-incident task, Gemma guessed the wrong label name on Grafana too, and Grafana's log tool returned hints pointing straight to the real labels.
 It followed them, checked the deploy logs, and passed.
 
-On my CLI?
-A bad flag dumped the entire `--help` wall, an empty search came back blank, and a LogQL-flavoured SQL query threw a raw DuckDB parser error.
-Gemma retried the same log command four times in a row and called it a day before ever checking the deploy logs.
+On my CLI, a wrong flag dumped the full `--help` text and an empty search came back blank.
+With nothing pointing it in the right direction, Gemma got stuck retrying the same log search four times and stopped before checking the deploy logs.
 
 Honestly, this is what I wanted the benchmark to catch.
 Big models will happily brute-force raw SQL from a 68-line `SKILL.md`, while a small model exposes every rough edge in your tool.
