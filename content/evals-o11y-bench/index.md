@@ -87,7 +87,7 @@ Here is how both show the same `o11y-bench` run:
     lightSrc="/images/evals-o11y-bench/03-odv-overview-light.webp"
     width="3360"
     height="1920"
-    caption="All 30 runs plotted by Pass^k (%) against tokens, with the run list and task breakdown for `v3-gemini-4-neon-medium-k3` below."
+    caption="The Evals overview for `v3-gemini-4-neon-medium-k3`, with every imported run listed on the left."
     alt="otel-desktop-viewer Evals overview with the right inspector collapsed, plotting Pass^k (%) against total tokens across 30 runs from Claude, DeepSeek, Gemini, Gemma, GLM, GPT, MiniMax, and Qwen with family icons, above the run list sorted by Pass Rate and the case table for v3-gemini-4-neon-medium-k3." >}}
   {{< screenshot-flip-pane
     label="harbor view"
@@ -100,53 +100,57 @@ Here is how both show the same `o11y-bench` run:
 {{< /screenshot-flip >}}
 
 Comparing runs across models (or lining my results up next to Grafana's) meant hopping between separate folders and tabs.
-In `otel-desktop-viewer`, all 30 runs share one workspace:
+In `otel-desktop-viewer`, all 30 runs share one workspace.
+And, I mean, look at it:
 
 {{< spotlight-grid label="Closer look at the Evals workspace" >}}
   {{< spotlight-tile
-    title="Pareto scatter"
     src="/images/evals-o11y-bench/04-odv-pareto-dark.webp"
     lightSrc="/images/evals-o11y-bench/04-odv-pareto-light.webp"
     width="3360"
     height="1920"
-    caption="Pass^k (%) vs tokens across all 30 runs and 8 model families."
+    caption="Compare Pass^k against tokens across 8 model families."
     alt="Standalone Pareto scatter plot from otel-desktop-viewer Evals plotting Pass^k (%) against Tokens across 30 runs in 8 model families (Claude 2, DeepSeek 9, Gemini 2, Gemma 2, GLM 1, GPT 2, MiniMax 2, Qwen 10) with family icons and dropdown selectors." >}}
   {{< spotlight-tile
-    title="Compare tree"
     src="/images/evals-o11y-bench/05-odv-compare-tree-dark.webp"
     lightSrc="/images/evals-o11y-bench/05-odv-compare-tree-light.webp"
     width="3360"
     height="1920"
-    caption="Expanded runs, trials, and folded steps side by side on one task."
+    caption="Expand two runs side by side down to every trial and folded tool call."
     alt="otel-desktop-viewer Compare view for traceql-cross-service-analysis with blue bars for v3-gemini-4-neon-medium-k3 (22 steps, $0.5234) and mauve bars for v3-qwen3-8-max-medium-k3 (32 steps, $0.2430), expanded through trials and folded tool-call steps with Cost USD unclipped." >}}
   {{< spotlight-tile
-    title="Compare results"
     src="/images/evals-o11y-bench/06-odv-compare-results-dark.webp"
     lightSrc="/images/evals-o11y-bench/06-odv-compare-results-light.webp"
     width="3360"
     height="1920"
-    caption="Shared prompt and rendered Trial 3 outputs side by side."
+    caption="Read both models' answers next to the shared prompt."
     alt="Widened otel-desktop-viewer Compare Results pane in Read mode for Trial 3 of traceql-cross-service-analysis, showing reward, shared prompt, tags, note field, and side-by-side rendered outputs for v3-gemini-4-neon-medium-k3 and v3-qwen3-8-max-medium-k3." >}}
   {{< spotlight-tile
-    title="Referenced traces"
     src="/images/evals-o11y-bench/07-odv-referenced-traces-dark.webp"
     lightSrc="/images/evals-o11y-bench/07-odv-referenced-traces-light.webp"
     width="3360"
     height="1920"
-    caption="Cited trace IDs resolve to clickable trace and log links."
+    caption="Jump straight from a cited trace ID to its trace and logs."
     alt="otel-desktop-viewer Trial 3 detail card for v3-qwen3-8-max-medium-k3 on traceql-cross-service-analysis showing reward 1.00 (Pass), output citing trace d3968e161942dfcfb46eb31405e6bdcb, and the referenced_traces row directly underneath with a clickable POST /api/orders trace link and a correlated log icon for 3 logs, followed by duration, tokens, cost, and input." >}}
 {{< /spotlight-grid >}}
 
 I used Harbor here to match `o11y-bench`, and it does a solid job (despite missing a U 🇨🇦).
 If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI](https://inspect.aisi.org.uk/), [Promptfoo](https://www.promptfoo.dev/), Parquet, and JSON/JSONL.
 
+<!-- WIP: restart here tomorrow (drafted results intro and removed #twins-comparison tab notes, review and continue from this section). -->
+
 ## How otel-desktop-viewer held up on o11y-bench
 
-Across the 7 models tested at matched thinking effort on both stacks (11 exact pairs total), `otel-desktop-viewer` matched or beat Grafana on Clean-45 pass rates for most pairs while cutting tokens per trial by 20% to 75%.
-Six of the 51 tasks hit Prometheus or Tempo math differences that I break down later, leaving 45 clean tasks (Clean-45) for the headline pass rates.
+I ran 19 evals on `otel-desktop-viewer` across 12 models.
+Eleven of those match a model and thinking level from Grafana's published leaderboard, giving us 7 models (11 pairs total) to compare head to head.
+
+You will notice three tabs at the top of the table (`Clean-45`, `Reconciled-51`, and `Stock-51`), and they exist for an interesting reason.
+Production backends like Prometheus and Tempo make smart trade-offs for cluster scale, extrapolating rates across scrape windows and bucketing histograms so queries stay fast.
+`otel-desktop-viewer` runs locally on your laptop, so DuckDB just computes exact numbers straight from the raw telemetry.
+On 45 of the 51 tasks, both stacks agree (`Clean-45`), while on the other 6, those approximations put Grafana's expected answer slightly off from the exact count (`Stock-51` vs `Reconciled-51`).
 
 {{< score-tabs id="twins-comparison" label="Exact model pair comparison across scoring views" paired=true effortMode="pair" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:high" topLabel="otel-desktop-viewer" bottomLabel="Grafana" caption="Cross-stack tables compare tokens per trial instead of dollars because API prices rose between Grafana's runs and mine, inference providers differ, and several Grafana runs have no recorded cost." >}}
-{{< score-tab label="Clean-45" note="45 shared tasks with no Prometheus or Tempo rate-math conflict (135 attempts per run)." >}}
+{{< score-tab label="Clean-45" >}}
 | Model | Stack | Pass@1 | Pass^3 | Tokens / trial |
 | --- | --- | ---: | ---: | ---: |
 | GPT-6 Luna@xhigh | otel-desktop-viewer | 93.3% | 84.4% | `-33%` 124.3k |
@@ -172,7 +176,7 @@ Six of the 51 tasks hit Prometheus or Tempo math differences that I break down l
 | Gemma 4 31B@low | otel-desktop-viewer | 54.1% | 42.2% | *`-68%`* 91.0k |
 | Gemma 4 31B@low | Grafana | 73.3% | 57.8% | 281.7k |
 {{< /score-tab >}}
-{{< score-tab label="Reconciled-51" note="51 shared telemetry tasks (153 attempts per run), pairing reconciled otel-desktop-viewer scores against Grafana's native Stock-51 baseline." >}}
+{{< score-tab label="Reconciled-51" >}}
 | Model | Stack | 51-task Pass^3 | Tokens / trial |
 | --- | --- | ---: | ---: |
 | GPT-6 Luna@xhigh | otel-desktop-viewer | 86.3% | `-33%` 124.3k |
@@ -198,7 +202,7 @@ Six of the 51 tasks hit Prometheus or Tempo math differences that I break down l
 | Gemma 4 31B@low | otel-desktop-viewer | 37.3% | *`-68%`* 91.0k |
 | Gemma 4 31B@low | Grafana | 56.9% | 281.7k |
 {{< /score-tab >}}
-{{< score-tab label="Stock-51" note="51 shared telemetry tasks (153 attempts per run) scored directly against unmodified Prometheus and Tempo QueryFact targets." >}}
+{{< score-tab label="Stock-51" >}}
 | Model | Stack | 51-task Pass^3 | Tokens / trial |
 | --- | --- | ---: | ---: |
 | GPT-6 Luna@xhigh | otel-desktop-viewer | 74.5% | `-33%` 124.3k |
