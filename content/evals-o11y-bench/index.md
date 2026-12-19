@@ -351,5 +351,8 @@ Seeing both runs side by side gives me a clear checklist for `otel-desktop-viewe
 
 ## Try Evals in v0.10.0
 
-1. Link to the `v0.10.0` release notes and README to import Promptfoo, Inspect AI, Harbor, or CSV/JSONL runs locally.
-2. Quick teaser for my next post on agentic tracing visualization.
+1. Link to the `v0.10.0` release notes and README to import Harbor, Inspect AI, Promptfoo, Parquet, or JSON/JSONL runs locally.
+
+## What's next
+
+1. Upcoming `otel-desktop-viewer` MCP server (inline telemetry visuals, recovery hints, and guided lookup tools shaped by these evals).
