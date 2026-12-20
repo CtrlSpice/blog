@@ -1,10 +1,11 @@
 +++
-date = '2026-12-17T12:00:00-07:00'
-draft = true
+date = '2026-12-20T12:00:00-07:00'
+draft = false
 hideCTA = true
 title = "Introducing Evals in otel-desktop-viewer"
 description = "(by running Grafana's own benchmark)"
 summary = "(by running Grafana's own benchmark)"
+homePreview = "So, `otel-desktop-viewer` does evals now. With v0.10.1, you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place. I ran Grafana's open-source o11y-bench against my viewer and loaded Grafana's published results right beside mine."
 tags = ['OpenTelemetry', 'otel', 'otel-desktop-viewer', 'duckdb', 'evals', 'o11y-bench', 'grafana', 'prometheus', 'loki', 'tempo', 'mcp-grafana']
 author = 'Mila Ardath'
 [cover]
@@ -24,7 +25,7 @@ Audience:
 So, [`otel-desktop-viewer`](https://github.com/CtrlSpice/otel-desktop-viewer) does evals now.
 With [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1), you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place.
 
-It's easier to show than tell, and since I just shipped [a CLI for coding agents](/claude-needs-a-telescope/), let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?) and see how it stacks up against a production tool.
+It's easier to show than tell, and since I just shipped [a CLI for coding agents](/claude-needs-a-telescope/), let's walk through running an eval on... `otel-desktop-viewer` (meta, right?) and see how it stacks up against a production tool.
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench), which tasks an agent with debugging a broken system from its telemetry, against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
 Spoiler: across 10 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens, with comparable pass rates on both stacks (Gemma 4 31B chose violence, more on that later).
@@ -236,7 +237,7 @@ That is why the table below has three tabs.
 `otel-desktop-viewer` did really well!
 {{< /lulu-note >}}
 
-Across 10 of the 11 pairs, pass rates stayed comparable while using 20% to 75% fewer tokens.
+Across 10 of the 11 pairs, pass rates stayed comparable and agents used 20% to 75% fewer tokens.
 On `Clean-45` Pass@1, most of the table went my way, and the gaps on Claude Haiku 5.5 (`high`, `-2.9` pts) and DeepSeek V4.1 Flash (`low`, `-5.2` pts) were close partial-credit misses (DeepSeek pulls ahead on Pass@1 at its other reasoning settings).
 
 Then there is Gemma 4 31B (`low`), which dropped `19.2` points on `Clean-45` Pass@1 (and `15.6` on Pass^3).
@@ -265,7 +266,7 @@ When a search comes back empty, my CLI (and the upcoming MCP server) should retu
 
 `mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
 My runs just hand the agent `bash` and a 68-line `SKILL.md` guide.
-Agents already know how to write SQL and have plenty of DuckDB in their training data.
+Models already know how to write SQL and have plenty of DuckDB in their training data.
 
 Let's look at Trial 1 of one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
 
