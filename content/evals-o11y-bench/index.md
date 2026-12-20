@@ -1,6 +1,7 @@
 +++
 date = '2026-12-17T12:00:00-07:00'
 draft = true
+hideCTA = true
 title = "Introducing Evals in otel-desktop-viewer"
 description = "(by running Grafana's own benchmark)"
 summary = "(by running Grafana's own benchmark)"
@@ -21,7 +22,7 @@ Audience:
 -->
 
 So, [`otel-desktop-viewer`](https://github.com/CtrlSpice/otel-desktop-viewer) does evals now.
-With [v0.10.0](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.0), you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place.
+With [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1), you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place.
 
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
@@ -300,50 +301,39 @@ If you want the step-by-step receipts, here is how both Trial 1 runs look in `ot
 
 Even over MCP, one database only needs a handful of tools instead of a toolset per service.
 
-<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
+{{< hire-cta show=true >}}
 
 ## Keeping the test fair
 
-### What stayed the same
+Both stacks ran the same 51 telemetry tasks through Harbor and OpenCode with the same grader and system prompt.
+Where I had to change something for a single local binary, I listed every difference and why below:
 
-I kept all 51 telemetry tasks out of `o11y-bench`'s 64, none of which require writing PromQL, LogQL, or TraceQL.
-I skipped the 13 Grafana-only tasks: 7 dashboard-building tasks and 6 Grafana API checks like listing datasources or editing panels.
+{{< eval-disclosure summary="Where both runs matched and where I diverged" toggle="Show 6 areas" markdown=true >}}
+| Area | What matched or diverged | Why |
+| --- | --- | --- |
+| **Tasks** | Kept all 51 telemetry tasks (`0` require PromQL, LogQL, or TraceQL). Skipped 13 Grafana-only tasks (`7` dashboard JSON editing, `6` Grafana API checks). | `otel-desktop-viewer` does not build Grafana dashboards or serve datasource APIs. |
+| **Prompts** | Same frozen-clock system prompt and zero benchmark hints. 38 tasks ran verbatim, and 13 swapped Grafana nouns (`Prometheus`, `Loki`, `scrape`, `job`) for neutral OpenTelemetry wording. | Keeps the exact same questions without asking an OpenTelemetry viewer for a Prometheus scrape label. |
+| **Telemetry stack** | Replaced 5 Docker Compose services (`Grafana`, `Prometheus`, `Loki`, `Tempo`, `mcp-grafana`) with one `otel-desktop-viewer` binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, `126,162` metric data points). | Testing how far one local database can go is the point of this run. |
+| **Agent interface** | Grafana gave OpenCode `mcp-grafana` and `gcx` skills. My runs gave OpenCode `bash`, the `otel-desktop-viewer` CLI, and the shipped 68-line `SKILL.md` guide. | `otel-desktop-viewer` ships a CLI, not an MCP server yet. |
+| **Grader** | Same Haiku 5.5 rubric grader and `k = 3` trials. On 13 tasks with `cited_trace` checks, swapped Tempo HTTP lookups for DuckDB trace lookups in `env_context.py`. | No Tempo server runs inside the viewer container. |
+| **Providers & cost** | Grafana ran DeepSeek V4.1 Flash and Qwen 3.8 Max on Fireworks, and several leaderboard runs have no recorded cost. My runs used direct APIs, `opencode-go`, and OpenRouter after prices shifted. | Cross-stack tables compare tokens per trial instead of dollars. |
+{{< /eval-disclosure >}}
 
-Both stacks got the same system prompt pinning the simulated current time so "last 5 minutes" works on frozen telemetry, with only the tool name swapped.
-I added zero benchmark-specific hints, leaving the agent with `--help` and the shipped 68-line `SKILL.md` guide.
+On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact raw numbers (for example, 3 requests over 5 minutes is `0.0100 req/s`, while Prometheus scales that window up to `0.0125 req/s`, or about 3.75 requests).
+`Reconciled-51` credits an `otel-desktop-viewer` attempt only when it matches the exact raw number within 1.5% and passes every other check:
 
-### What changed between the stacks
+{{< eval-disclosure summary="All 6 tasks where Prometheus or Tempo estimates diverge from raw telemetry" toggle="Show 6 tasks" markdown=true >}}
+| Task | Raw (DuckDB) | Grafana target | Why they diverge |
+| --- | --- | --- | --- |
+| `promql-order-latency-vs-traffic` | `0.0100 req/s` (`3` / `300 s`) | `0.0125 req/s` | Prometheus `5m` `extrapolatedRate()` (`+25%`) |
+| `promql-offset-traffic-compare` | `0.0100` vs `0.0133 req/s` (`-25%`) | `0.0125` vs `0.0148 req/s` (`-15.6%`) | Prometheus `5m` `extrapolatedRate()` |
+| `promql-discover-http-metric` | `0.0133 req/s` (`4` / `300 s`) | `0.0167 req/s` | Prometheus `5m` `extrapolatedRate()` (`service.name` vs `job`) |
+| `promql-retry-drain-rate` | `20.5 min` (`21:30:00` to `21:50:30 UTC`) | `21 min` | Prometheus `1m` subquery rounding |
+| `promql-topk-5xx-share` | `56.45%` (`70 / 124`) | `57.38%` (`70 / 122`) | Prometheus `increase()` drops first increment on 2 mid-window series |
+| `traceql-checkout-p99-by-service` | `10.7 s` (`10,715 ms`, `220` spans) | `13.6 s` | Tempo bucketed histogram p99 estimate |
+{{< /eval-disclosure >}}
 
-Grafana's `o11y-bench` stack spins up five Docker Compose services (`Grafana`, `Prometheus`, `Loki`, `Tempo`, and `mcp-grafana`).
-My runs replace those services with one `otel-desktop-viewer` binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, and `126,162` metric data points).
-
-Inference providers also differed on a few pairs.
-For example, Grafana ran DeepSeek V4.1 Flash on Fireworks, while I ran it through `opencode-go` and OpenRouter.
-API prices fluctuated between runs, and several Grafana runs have no recorded cost.
-Cross-stack tables compare tokens per trial instead, keeping dollar totals in the 19-run table below.
-
-### The six maths mismatches
-
-On 6 of the 51 tasks, Prometheus and Tempo's rate, rounding, counter, or percentile results disagree with the raw events.
-Take `promql-order-latency-vs-traffic`, which asks:
-
-> "Give me the request rate and the p95 latency over the last five minutes, then your read."
-
-The raw telemetry has 3 requests over 300 seconds, which is `0.0100 req/s`.
-Prometheus extrapolates `rate()` across scrape boundaries, scaling that same five-minute window up by 25% to `0.0125 req/s` (about 3.75 requests).
-Because `o11y-bench` grades against live Prometheus output, an agent that computes the exact raw rate gets marked wrong under `Stock-51`.
-
-To separate stack maths from model mistakes, I audited all 51 tasks against the raw seed events and the expected answers from live Prometheus and Tempo.
-Under `Reconciled-51`, an `otel-desktop-viewer` attempt flips from fail to pass only when it matches the exact raw value within 1.5% and passes every other rubric check.
-
-{{< score-note summary="All 6 tasks where Prometheus or Tempo estimates diverge from raw telemetry" >}}
-- **`promql-order-latency-vs-traffic`:** Exact raw rate is `0.0100 req/s` (`3` requests in `300 s`). Prometheus `5m` `extrapolatedRate()` returns `0.0125 req/s`.
-- **`promql-offset-traffic-compare`:** Exact raw rates are `0.0100 req/s` vs `0.0133 req/s` (`-25%`). Prometheus `extrapolatedRate()` returns `0.0125 req/s` vs `0.0148 req/s` (`-15.6%`).
-- **`promql-discover-http-metric`:** Exact raw rate is `0.0133 req/s` (`4` requests in `300 s`, grouped by `service.name`). Prometheus `extrapolatedRate()` returns `0.0167 req/s` (grouped by `job`).
-- **`promql-retry-drain-rate`:** Exact raw queue drain runs from `21:30:00` to `21:50:30 UTC` (`20.5 min`). Prometheus `1m` subquery rounding reports `21 min`.
-- **`promql-topk-5xx-share`:** Exact raw share is `56.45%` (`70 / 124`) across both counters and HTTP `500` spans. Prometheus `increase()` drops the first increment on two mid-window series, returning `57.38%` (`70 / 122`).
-- **`traceql-checkout-p99-by-service`:** Exact raw p99 across `220` server spans is `10.7 s` (`10,715 ms`). Tempo's bucketed histogram approximation returns `13.6 s`.
-{{< /score-note >}}
+If you want to see every model I tested (including runs without a Grafana twin and my full 51-task API costs), all 19 `otel-desktop-viewer` runs live here:
 
 {{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with no timeouts or grading errors." >}}
 {{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
@@ -419,10 +409,15 @@ Under `Reconciled-51`, an `otel-desktop-viewer` attempt flips from fail to pass 
 {{< /score-tabs >}}
 {{< /eval-disclosure >}}
 
-## Try Evals in v0.10.0
-
-1. Link to the `v0.10.0` release notes and README to import Harbor, Inspect AI, Promptfoo, Parquet, or JSON/JSONL runs locally.
-
 ## What's next
 
-1. Using `o11y-bench` to test and improve `otel-desktop-viewer`'s upcoming MCP server (no premature feature previews).
+I am pointing `o11y-bench` at `otel-desktop-viewer`'s upcoming MCP server next.
+Gemma already showed me where smaller models get stuck, so I am curious whether a small set of database-backed tools can keep the token savings while giving them better guardrails.
+
+More on that soon.
+
+## Try Evals in v0.10.1
+
+Grab [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1) and import a Harbor, Inspect AI, Promptfoo, Parquet, or JSON/JSONL run right next to your local OpenTelemetry data.
+[The README](https://github.com/CtrlSpice/otel-desktop-viewer#getting-started) has install instructions for Homebrew, Docker, `go install`, and prebuilt binaries.
+Issues and PRs are welcome, as always.

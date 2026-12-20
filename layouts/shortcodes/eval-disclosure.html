@@ -2,6 +2,7 @@
 {{- $toggle := .Get "toggle" | default "Show all" -}}
 {{- $footnote := .Get "footnote" | default "" -}}
 {{- $open := .Get "open" | default false -}}
+{{- $markdown := .Get "markdown" | default false -}}
 <details class="eval-board-disclosure"{{ if $open }} open{{ end }}>
   <summary>
     <span class="eval-board-disclosure__title">{{ .Page.RenderString $summary }}</span>
@@ -11,7 +12,13 @@
     </span>
   </summary>
   <div class="eval-board-disclosure__body">
+    {{- if $markdown }}
+    <div class="eval-board-disclosure__table-wrap">
+      {{ .Page.RenderString (dict "display" "block") (strings.TrimSpace .Inner) }}
+    </div>
+    {{- else }}
     {{ .Inner }}
+    {{- end }}
     {{- with $footnote }}
     <div class="eval-board-disclosure__footnote">
       {{ $.Page.RenderString (dict "display" "block") . }}
