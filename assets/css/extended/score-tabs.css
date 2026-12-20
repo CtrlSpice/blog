@@ -849,87 +849,120 @@
   }
 }
 
-/* Static single-task pair breakdown reusing .score-tabs tokens and bar geometry. */
-.post-content .pair-breakdown {
-  --st-bar-max: 140px;
-}
-
-.post-content .pair-breakdown__identity {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.12rem;
-  min-width: 0;
-  text-align: right;
+/* Compact 2-row single-task scorecard reusing .score-tabs tokens and bar geometry. */
+.post-content .pair-breakdown .score-tabs__bar {
+  gap: 0.2rem 1rem;
 }
 
 .post-content .pair-breakdown__model {
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   line-height: 1.25;
 }
 
 .post-content .pair-breakdown__task {
   color: var(--st-subtle);
   font-family: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
-  font-size: 0.72rem;
-  line-height: 1.2;
+  font-size: 0.74rem;
+  line-height: 1.25;
 }
 
-.md-content.post-content .pair-breakdown table:not(.highlighttable) th:last-child,
-.md-content.post-content .pair-breakdown table:not(.highlighttable) td:last-child {
+.post-content .pair-breakdown [data-family] .score-tabs__legend-swatch--top {
+  background: var(--st-family-color);
+}
+
+.post-content .pair-breakdown [data-family] .score-tabs__legend-swatch--bottom {
+  background: color-mix(in srgb, var(--st-family-color) 34%, transparent);
+}
+
+.md-content.post-content .pair-breakdown table:not(.highlighttable) tbody td {
+  vertical-align: middle;
+}
+
+.md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td).pair-breakdown__num {
+  text-align: right;
+}
+
+.md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td).pair-breakdown__total {
   width: 1%;
-  padding-inline-start: 1.25rem;
   text-align: left;
 }
 
-.md-content.post-content .pair-breakdown table:not(.highlighttable) td.pair-breakdown__metric-cell {
-  white-space: normal;
+.post-content .pair-breakdown__stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.post-content .pair-breakdown__metric {
+.post-content .pair-breakdown__row--top .pair-breakdown__stack-name {
   color: var(--st-heading);
   font-weight: 500;
-  line-height: 1.35;
 }
 
-.post-content .pair-breakdown__detail {
-  margin-top: 0.14rem;
+.post-content .pair-breakdown__row--bottom {
   color: var(--st-subtle);
-  font-size: 0.78rem;
-  line-height: 1.35;
 }
 
-.post-content .pair-breakdown .score-tabs__token-label.score-tabs__val-top {
+.post-content .pair-breakdown__total-label {
+  display: inline-flex;
+  align-items: baseline;
   gap: 0.36rem;
-}
-
-@media (max-width: 600px) {
-  .post-content .pair-breakdown__identity {
-    align-items: flex-start;
-    text-align: left;
-  }
 }
 
 @media (max-width: 560px) {
   .post-content .pair-breakdown {
-    --st-bar-max: 64px;
+    --st-bar-max: 24px;
   }
 
-  .post-content .pair-breakdown__detail {
+  .md-content.post-content .pair-breakdown .score-tabs__table-wrap table {
     font-size: 0.72rem;
   }
 
-  .md-content.post-content .pair-breakdown table:not(.highlighttable) th:last-child,
-  .md-content.post-content .pair-breakdown table:not(.highlighttable) td:last-child {
-    padding-inline-start: 0.65rem;
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) thead th {
+    white-space: normal;
+    vertical-align: bottom;
+    font-size: 0.68rem;
+    line-height: 1.15;
   }
 
-  .post-content .pair-breakdown .score-tabs__token-label.score-tabs__val-top {
-    gap: 0.26rem;
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) thead th:nth-child(2) {
+    white-space: nowrap;
+  }
+
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td) {
+    padding-inline: 0.16rem;
+  }
+
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td).pair-breakdown__total {
+    padding-inline-start: 0.55rem;
+  }
+
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td):first-child {
+    padding-inline-start: 0.45rem;
+  }
+
+  .md-content.post-content .pair-breakdown table:not(.highlighttable) :is(th, td):last-child {
+    padding-inline-end: 0.45rem;
+  }
+
+  .post-content .pair-breakdown__stack {
+    gap: 0.28rem;
+  }
+
+  .post-content .pair-breakdown__total-label {
+    gap: 0.2rem;
+  }
+
+  .post-content .pair-breakdown .score-tabs__token-label {
+    margin-left: 0.24rem;
   }
 
   .post-content .pair-breakdown .score-tabs__val-delta {
     display: inline;
-    font-size: 0.7rem;
+    font-size: 0.66rem;
+  }
+
+  .post-content .pair-breakdown [data-family] .score-tabs__legend-swatch {
+    width: 10px;
+    height: 6px;
   }
 }

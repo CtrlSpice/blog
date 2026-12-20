@@ -260,10 +260,10 @@ When a search comes back empty, my CLI (and the MCP server I am building) should
 
 ## Why one local tool uses fewer tokens
 
-`mcp-grafana` exposes separate toolsets for Prometheus, Loki, Tempo, and Grafana, so Turn 1 starts 12k to 18k input tokens heavier at the median (`20.2k` vs `7.9k` on Qwen 3.8 Max, `29.5k` vs `11.2k` on Claude Haiku 5.5), and those tool definitions resend every turn.
-My agent gets `bash` and a 68-line `SKILL.md` guide.
+`mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
+My runs just hand the agent `bash` and a 68-line `SKILL.md` guide.
 
-Here is one passing Qwen 3.8 Max (`medium`) task finding the last day's error spans:
+Take one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
 
 {{< pair-breakdown
   id="qwen-task-breakdown"
@@ -273,13 +273,18 @@ Here is one passing Qwen 3.8 Max (`medium`) task finding the last day's error sp
   effort="medium"
   task="traceql-error-span-analysis"
   topLabel="otel-desktop-viewer"
-  bottomLabel="Grafana" >}}
-{{< pair-row metric="Turn 1 input" top="7.9k" bottom="20.2k" delta="-61%" topRatio="0.391" bottomRatio="1" >}}
-{{< pair-row metric="Discovery & doc calls" detail="SKILL.md vs datasources and TraceQL docs" top="1" bottom="4" delta="-75%" topRatio="0.25" bottomRatio="1" >}}
-{{< pair-row metric="Total tool calls" top="4" bottom="15" delta="-73%" topRatio="0.267" bottomRatio="1" >}}
-{{< pair-row metric="Peak context / turn" top="11.1k" bottom="114.2k" delta="-90%" topRatio="0.097" bottomRatio="1" >}}
-{{< pair-row metric="Total tokens" top="48.2k" bottom="779.0k" delta="-94%" topRatio="0.062" bottomRatio="1" >}}
-{{< /pair-breakdown >}}
+  topTurn1="7.9k"
+  topToolCalls="4"
+  topPeakContext="11.1k"
+  topTotal="48.2k"
+  topDelta="-94%"
+  topRatio="0.062"
+  bottomLabel="Grafana"
+  bottomTurn1="20.2k"
+  bottomToolCalls="15"
+  bottomPeakContext="114.2k"
+  bottomTotal="779.0k"
+  bottomRatio="1" >}}
 
 On Grafana, raw Tempo payloads pushed context past `107k` before the model even checked Loki.
 DuckDB ran the `GROUP BY` and returned a summary table.
