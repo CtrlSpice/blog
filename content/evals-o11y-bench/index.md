@@ -234,9 +234,10 @@ That is why the table below has three tabs.
 
 {{< lulu-note pose="checkered" side="right" plain=true >}}
 `otel-desktop-viewer` did really well!
+{{< /lulu-note >}}
+
 Across 10 of the 11 pairs, pass rates stayed comparable while using 20% to 75% fewer tokens.
 On `Clean-45` Pass@1, most of the table went my way, and the gaps on Claude Haiku 5.5 (`high`, `-2.9` pts) and DeepSeek V4.1 Flash (`low`, `-5.2` pts) were close partial-credit misses (DeepSeek pulls ahead on Pass@1 at its other reasoning settings).
-{{< /lulu-note >}}
 
 Then there is Gemma 4 31B (`low`), which dropped `19.2` points on `Clean-45` Pass@1 (and `15.6` on Pass^3).
 That tiny token bar is not a win.
