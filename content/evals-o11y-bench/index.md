@@ -256,8 +256,6 @@ Big models power through rough tool feedback by dropping straight into SQL, so y
 Small models find every one of them.
 When a search comes back empty, my CLI (and the MCP server I am building) should return a hint about what to try next instead of an empty table.
 
-<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
-
 ## Why one local tool uses fewer tokens
 
 `mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
@@ -273,6 +271,7 @@ Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service
   effort="medium"
   task="traceql-error-span-analysis"
   topLabel="otel-desktop-viewer"
+  topColor="#c87bb1"
   topTurn1="7.9k"
   topToolCalls="4"
   topPeakContext="11.1k"
@@ -280,6 +279,7 @@ Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service
   topDelta="-94%"
   topRatio="0.062"
   bottomLabel="Grafana"
+  bottomColor="#f03448"
   bottomTurn1="20.2k"
   bottomToolCalls="15"
   bottomPeakContext="114.2k"
@@ -288,7 +288,19 @@ Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service
 
 On Grafana, raw Tempo payloads pushed context past `107k` before the model even checked Loki.
 DuckDB ran the `GROUP BY` and returned a summary table.
+If you want the step-by-step receipts, here is how both Trial 1 runs look in `otel-desktop-viewer` (click to zoom):
+
+{{< screenshot-slide
+  src="/images/evals-o11y-bench/09-odv-qwen-compare-dark.webp"
+  lightSrc="/images/evals-o11y-bench/09-odv-qwen-compare-light.webp"
+  width="3360"
+  height="2010"
+  caption="Step-by-step Compare view for `traceql-error-span-analysis` in `otel-desktop-viewer`."
+  alt="otel-desktop-viewer Compare view for traceql-error-span-analysis pairing v3-qwen3-8-max-medium-k3 (14 steps, 1.00 3/3 pass, 11 tool calls, 132.3k tokens, mauve bars) with grafana-qwen3-8-max-medium-k3 (31 steps, 1.00 3/3 pass, 53 tool calls, 2.34M tokens, red bars). Trial 1 of the viewer run shows skill followed by three bash calls (4 tool calls, 48.2k tokens), with per-step tokens rising from 8.0k to 11.8k. Trial 1 of the Grafana run shows list_datasources, get_tempo_traceql_docs, query_tempo_metrics, search_tempo_traces, get_tempo_trace, list_loki_label_names, query_loki_logs, and generate_deeplink (15 tool calls, 779.0k tokens), with per-step tokens jumping from 20.3k to 115.9k." >}}
+
 Even over MCP, one database only needs a handful of tools instead of a toolset per service.
+
+<!-- WIP: prose edited down to here. Sections below are still draft notes. -->
 
 ## Keeping the test fair
 

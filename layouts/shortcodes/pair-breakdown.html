@@ -18,8 +18,13 @@
 {{- $bottomPeakContext := .Get "bottomPeakContext" | default "" -}}
 {{- $bottomTotal := .Get "bottomTotal" | default "" -}}
 {{- $bottomRatio := .Get "bottomRatio" | default "0" -}}
+{{- $topColor := .Get "topColor" | default "" -}}
+{{- $bottomColor := .Get "bottomColor" | default "" -}}
 {{- $caption := .Get "caption" | default "" -}}
-<section class="score-tabs pair-breakdown" id="{{ $id }}" aria-label="{{ $label }}">
+{{- $styleParts := slice -}}
+{{- with $topColor }}{{ $styleParts = $styleParts | append (printf "--pb-top-color: %s;" .) }}{{ end -}}
+{{- with $bottomColor }}{{ $styleParts = $styleParts | append (printf "--pb-bottom-color: %s;" .) }}{{ end -}}
+<section class="score-tabs pair-breakdown" id="{{ $id }}" aria-label="{{ $label }}"{{ if gt (len $styleParts) 0 }} style="{{ delimit $styleParts " " | safeCSS }}"{{ end }}>
   <div class="score-tabs__bar"{{ with $family }} data-family="{{ . }}"{{ end }}>
     {{- with $model }}
     <div class="score-tabs__model-row">
@@ -41,8 +46,8 @@
       <thead>
         <tr>
           <th scope="col">Stack</th>
-          <th scope="col" class="pair-breakdown__num">Turn 1</th>
           <th scope="col" class="pair-breakdown__num">Tool calls</th>
+          <th scope="col" class="pair-breakdown__num">Turn 1</th>
           <th scope="col" class="pair-breakdown__num">Peak context</th>
           <th scope="col" class="pair-breakdown__total">Total tokens</th>
         </tr>
@@ -55,8 +60,8 @@
               <span class="pair-breakdown__stack-name">{{ $topLabel }}</span>
             </span>
           </td>
-          <td class="pair-breakdown__num">{{ $topTurn1 }}</td>
           <td class="pair-breakdown__num">{{ $topToolCalls }}</td>
+          <td class="pair-breakdown__num">{{ $topTurn1 }}</td>
           <td class="pair-breakdown__num">{{ $topPeakContext }}</td>
           <td class="pair-breakdown__total">
             <span class="score-tabs__token-row">
@@ -77,8 +82,8 @@
               <span class="pair-breakdown__stack-name">{{ $bottomLabel }}</span>
             </span>
           </td>
-          <td class="pair-breakdown__num">{{ $bottomTurn1 }}</td>
           <td class="pair-breakdown__num">{{ $bottomToolCalls }}</td>
+          <td class="pair-breakdown__num">{{ $bottomTurn1 }}</td>
           <td class="pair-breakdown__num">{{ $bottomPeakContext }}</td>
           <td class="pair-breakdown__total">
             <span class="score-tabs__token-row">
