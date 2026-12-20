@@ -24,12 +24,10 @@ Audience:
 So, [`otel-desktop-viewer`](https://github.com/CtrlSpice/otel-desktop-viewer) does evals now.
 With [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1), you get one binary on your laptop to inspect your OpenTelemetry data and compare agent runs in the same place.
 
-It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
-I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
+It's easier to show than tell, and since I just shipped [a CLI for coding agents](/claude-needs-a-telescope/), let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?) and see how it stacks up against a production tool.
+I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench), which tasks an agent with debugging a broken system from its telemetry, against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 10 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 39%), with comparable pass rates on both stacks.
-Then there is the 11th pair, Gemma 4 31B.
-Little Gemma chose violence, but more on that later.
+Spoiler: across 10 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens, with comparable pass rates on both stacks (Gemma 4 31B chose violence, more on that later).
 
 ## What on earth is an o11y-bench?
 
@@ -41,7 +39,7 @@ A coding agent investigates the data to figure out what broke, which service slo
 
 Of those 64 tasks, 51 were directly applicable to `otel-desktop-viewer`.
 I skipped the other 13, which test Grafana-specific features like building dashboards and managing datasources.
-Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
+Both stacks are scored on those same 51 tasks, run 3 times each (k = 3) and measured on Pass@1 and Pass^3.
 
 {{< lulu-note title="What do k = 3, Pass@1, and Pass^3 mean?" pose="head-tilt" collapsible=true >}}
 - **k = 3:** Every task runs 3 times. Across 51 tasks, that is 153 attempts.
@@ -49,7 +47,7 @@ Both stacks are scored on those same 51 tasks, run 3 times each (k = 3).
 - **Pass^3:** How often a task passes all 3 attempts. Passing twice and failing once still fails the task, so lucky runs cannot hide flakiness.
 {{< /lulu-note >}}
 
-## Alright, what is Harbor?
+## How do we run the evals?
 
 [Harbor](https://harborframework.com) is an open-source test runner for AI agents.
 Grafana used it for `o11y-bench`, so I did too.
@@ -141,8 +139,9 @@ If you run your evals elsewhere, `otel-desktop-viewer` also imports [Inspect AI]
 Eleven of my runs match a model and reasoning effort from Grafana's published leaderboard, so we can compare them head to head.
 First, though, we need to talk about the maths.
 
-Prometheus extrapolates rates across scrape windows, and Tempo estimates percentiles from bucketed histograms.
-`otel-desktop-viewer` queries the raw telemetry directly in DuckDB, so it computes exact counts and rates instead.
+To stay fast at production scale, Prometheus extrapolates rates across scrape windows, and Tempo's `quantile_over_time` bins raw span durations into histogram buckets to estimate percentiles.
+Exact percentiles at scale are awful to compute, so I do not blame them.
+`otel-desktop-viewer` only has to query one local DuckDB file, so it computes exact counts, rates, and percentiles directly from the raw telemetry.
 `o11y-bench`'s answer key expects Grafana's estimates, so on 6 tasks an agent can nail the exact number and still get marked wrong.
 That is why the table below has three tabs.
 
@@ -233,7 +232,11 @@ That is why the table below has three tabs.
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
+{{< lulu-note pose="checkered" side="right" plain=true >}}
+`otel-desktop-viewer` did really well!
+Across 10 of the 11 pairs, pass rates stayed comparable while using 20% to 75% fewer tokens.
 On `Clean-45` Pass@1, most of the table went my way, and the gaps on Claude Haiku 5.5 (`high`, `-2.9` pts) and DeepSeek V4.1 Flash (`low`, `-5.2` pts) were close partial-credit misses (DeepSeek pulls ahead on Pass@1 at its other reasoning settings).
+{{< /lulu-note >}}
 
 Then there is Gemma 4 31B (`low`), which dropped `19.2` points on `Clean-45` Pass@1 (and `15.6` on Pass^3).
 That tiny token bar is not a win.
@@ -255,12 +258,13 @@ On my CLI, invalid `--where` flags dumped `--help` and empty searches came back 
 Honestly, this is what I wanted the benchmark to catch.
 Big models power through rough tool feedback by dropping straight into SQL, so you never notice the cracks.
 Small models find every one of them.
-When a search comes back empty, my CLI (and the MCP server I am building) should return a hint about what to try next instead of an empty table.
+When a search comes back empty, my CLI (and the upcoming MCP server) should return a hint about what to try next instead of an empty table.
 
 ## Why one local tool uses fewer tokens
 
 `mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
 My runs just hand the agent `bash` and a 68-line `SKILL.md` guide.
+Agents already know how to write SQL and have plenty of DuckDB in their training data.
 
 Let's look at Trial 1 of one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
 
@@ -333,12 +337,12 @@ On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact ra
 | `promql-discover-http-metric` | `0.0133 req/s` (`4` / `300 s`) | `0.0167 req/s` | Prometheus `5m` `extrapolatedRate()` (`service.name` vs `job`) |
 | `promql-retry-drain-rate` | `20.5 min` (`21:30:00` to `21:50:30 UTC`) | `21 min` | Prometheus `1m` subquery rounding |
 | `promql-topk-5xx-share` | `56.45%` (`70 / 124`) | `57.38%` (`70 / 122`) | Prometheus `increase()` drops first increment on 2 mid-window series |
-| `traceql-checkout-p99-by-service` | `10.7 s` (`10,715 ms`, `220` spans) | `13.6 s` | Tempo bucketed histogram p99 estimate |
+| `traceql-checkout-p99-by-service` | `10.7 s` (`10,715 ms`, `220` spans) | `13.6 s` | Tempo `quantile_over_time` bins raw span durations into histogram buckets |
 {{< /eval-disclosure >}}
 
 If you want to see every model I tested (including runs without a Grafana twin and my full 51-task API costs), all 22 `otel-desktop-viewer` runs live here:
 
-{{< eval-disclosure summary="Full 22-run otel-desktop-viewer lineup (13 models, with 51-task API costs)" toggle="Show 13 models" footnoteTitle="Notes" footnote="- Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored.\n- Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1). The other 19 runs finished with no timeouts or grading errors.\n- Gemini 4 Helium (`high`) ran 130 trials on Google's direct API and completed the final 23 via OpenRouter after hitting a daily rate limit." >}}
+{{< eval-disclosure summary="Full 22-run otel-desktop-viewer lineup (13 models, with 51-task API costs)" toggle="Show 13 models" footnoteTitle="Notes" footnote="- Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored.\n- Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1). The other 19 runs finished with no timeouts or grading errors." >}}
 {{< score-tabs id="all-odv-runs" label="All 22 otel-desktop-viewer eval runs" effortMode="column" effortDefaults="Gemini 4 Helium:medium,DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
 {{< score-tab label="Clean-45" note="45 shared tasks where Prometheus, Tempo, and raw DuckDB maths agree (135 attempts per run)." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |

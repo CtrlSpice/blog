@@ -157,3 +157,7 @@
   })();
 </script>
 {{- end -}}
+
+{{- with resources.Get "js/screenshot-lightbox.js" | fingerprint }}
+<script type="module" src="{{ .RelPermalink }}"></script>
+{{- end }}
