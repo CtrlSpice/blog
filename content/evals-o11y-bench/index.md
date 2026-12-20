@@ -263,7 +263,7 @@ When a search comes back empty, my CLI (and the MCP server I am building) should
 `mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
 My runs just hand the agent `bash` and a 68-line `SKILL.md` guide.
 
-Take one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
+Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
 
 {{< pair-breakdown
   id="qwen-task-breakdown"
