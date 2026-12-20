@@ -27,8 +27,8 @@ With [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.
 It's easier to show than tell, so let's walk through a real eval run against... `otel-desktop-viewer` (meta, right?).
 I ran Grafana's open-source [o11y-bench](https://github.com/grafana/o11y-bench) against my viewer and loaded Grafana's [published results](https://huggingface.co/datasets/grafanalabs/o11y-bench-leaderboard) right beside mine.
 
-Spoiler: across 11 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 45%), with comparable pass rates on both stacks.
-Except Gemma 4 31B.
+Spoiler: across 10 matched model runs, agents querying `otel-desktop-viewer` used 20% to 75% fewer tokens (median 39%), with comparable pass rates on both stacks.
+Then there is the 11th pair, Gemma 4 31B.
 Little Gemma chose violence, but more on that later.
 
 ## What on earth is an o11y-bench?
@@ -99,7 +99,7 @@ Here is how both show the same `o11y-bench` run:
 {{< /screenshot-flip >}}
 
 Comparing runs across models (or lining my results up next to Grafana's) meant hopping between separate folders and tabs.
-In `otel-desktop-viewer`, all 30 runs share one workspace.
+In `otel-desktop-viewer`, all 30 runs in this snapshot share one workspace.
 And, I mean, look at it:
 
 {{< spotlight-grid label="Closer look at the Evals workspace" >}}
@@ -148,7 +148,7 @@ That is why the table below has three tabs.
 
 {{< lulu-note title="What do Clean-45, Reconciled-51, and Stock-51 mean?" pose="happy" side="right" collapsible=true >}}
 - **Clean-45:** The 45 tasks where both stacks agree.
-- **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number and passed every other check (Grafana keeps its own native scores).
+- **Reconciled-51:** All 51 tasks, crediting an `otel-desktop-viewer` attempt when it matched the exact raw number within 1.5% and passed every other check (Grafana keeps its own native scores).
 - **Stock-51:** All 51 tasks graded against `o11y-bench`'s unmodified targets.
 {{< /lulu-note >}}
 
@@ -233,9 +233,9 @@ That is why the table below has three tabs.
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
-Most of the table went my way, and the small gaps on Claude Haiku 5.5 (`high`) and DeepSeek V4.1 Flash (`low`) were close partial-credit misses (DeepSeek flips back at its other reasoning settings anyway).
+On `Clean-45` Pass@1, most of the table went my way, and the gaps on Claude Haiku 5.5 (`high`, `-2.9` pts) and DeepSeek V4.1 Flash (`low`, `-5.2` pts) were close partial-credit misses (DeepSeek pulls ahead on Pass@1 at its other reasoning settings).
 
-Then there is Gemma 4 31B (`low`), which dropped nearly 20 points on `otel-desktop-viewer`.
+Then there is Gemma 4 31B (`low`), which dropped `19.2` points on `Clean-45` Pass@1 (and `15.6` on Pass^3).
 That tiny token bar is not a win.
 It just kept hitting syntax walls and quitting early.
 
@@ -250,7 +250,7 @@ Comparing both runs on a cache-incident task shows why:
   alt="otel-desktop-viewer Compare view for cache-incident-blast-radius pairing v3-gemma-4-31b-it-low-k3 (38 steps, reward 0.76, blue bars) with grafana-gemma-4-31b-it-low-k3 (42 steps, reward 1.00, 3/3 pass, pink bars). Trial 3 of the viewer run shows skill followed by two --where log calls, a services call, and seven repeated SQL query calls scoring 0.66. Trial 1 of the Grafana run shows list_datasources, query_loki_logs with app=user-service, list_loki_label_names, and list_loki_label_values scoring 1.00 (Pass)." >}}
 
 On Grafana, guessing the wrong label returned hints pointing straight to the real ones, so Gemma kept going and checked the deploy logs.
-On my CLI, a wrong flag dumped `--help` and an empty search came back blank, leaving it stuck retrying the same log search four times before quitting early.
+On my CLI, invalid `--where` flags dumped `--help` and empty searches came back blank, leaving it burning seven SQL retries on cache keywords before quitting without checking the deploy logs.
 
 Honestly, this is what I wanted the benchmark to catch.
 Big models power through rough tool feedback by dropping straight into SQL, so you never notice the cracks.
@@ -262,7 +262,7 @@ When a search comes back empty, my CLI (and the MCP server I am building) should
 `mcp-grafana` loads separate toolsets for Prometheus, Loki, Tempo, and Grafana, adding 12k to 18k input tokens to every turn before a single query runs.
 My runs just hand the agent `bash` and a 68-line `SKILL.md` guide.
 
-Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
+Let's look at Trial 1 of one task Qwen 3.8 Max passed on both stacks: finding every service with error spans over the last 24 hours.
 
 {{< pair-breakdown
   id="qwen-task-breakdown"
@@ -285,7 +285,8 @@ Let's look at one task Qwen 3.8 Max passed on both stacks: finding every service
   bottomToolCalls="15"
   bottomPeakContext="114.2k"
   bottomTotal="779.0k"
-  bottomRatio="1" >}}
+  bottomRatio="1"
+  caption="Turn 1 and Peak context count input tokens only. Total tokens (and the step column below) include output tokens too." >}}
 
 On Grafana, raw Tempo payloads pushed context past `107k` before the model even checked Loki.
 DuckDB ran the `GROUP BY` and returned a summary table.
@@ -311,12 +312,12 @@ Where I had to change something for a single local binary, I listed every differ
 {{< eval-disclosure summary="Where both runs matched and where I diverged" toggle="Show 6 areas" markdown=true >}}
 | Area | What matched or diverged | Why |
 | --- | --- | --- |
-| **Tasks** | Kept all 51 telemetry tasks (`0` require PromQL, LogQL, or TraceQL). Skipped 13 Grafana-only tasks (`7` dashboard JSON editing, `6` Grafana API checks). | `otel-desktop-viewer` does not build Grafana dashboards or serve datasource APIs. |
-| **Prompts** | Same frozen-clock system prompt and zero benchmark hints. 38 tasks ran verbatim, and 13 swapped Grafana nouns (`Prometheus`, `Loki`, `scrape`, `job`) for neutral OpenTelemetry wording. | Keeps the exact same questions without asking an OpenTelemetry viewer for a Prometheus scrape label. |
-| **Telemetry stack** | Replaced 5 Docker Compose services (`Grafana`, `Prometheus`, `Loki`, `Tempo`, `mcp-grafana`) with one `otel-desktop-viewer` binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, `126,162` metric data points). | Testing how far one local database can go is the point of this run. |
-| **Agent interface** | Grafana gave OpenCode `mcp-grafana` and `gcx` skills. My runs gave OpenCode `bash`, the `otel-desktop-viewer` CLI, and the shipped 68-line `SKILL.md` guide. | `otel-desktop-viewer` ships a CLI, not an MCP server yet. |
-| **Grader** | Same Haiku 5.5 rubric grader and `k = 3` trials. On 13 tasks with `cited_trace` checks, swapped Tempo HTTP lookups for DuckDB trace lookups in `env_context.py`. | No Tempo server runs inside the viewer container. |
-| **Providers & cost** | Grafana ran DeepSeek V4.1 Flash and Qwen 3.8 Max on Fireworks, and several leaderboard runs have no recorded cost. My runs used direct APIs, `opencode-go`, and OpenRouter after prices shifted. | Cross-stack tables compare tokens per trial instead of dollars. |
+| **Tasks** | Kept all 51 telemetry tasks (none require PromQL, LogQL, or TraceQL). Skipped 13 Grafana-only tasks (7 dashboard, 6 API). | `otel-desktop-viewer` has no Grafana dashboards or datasource APIs. |
+| **Prompts** | Same system prompt (telling the agent the dataset's timestamp) and no extra hints. 38 tasks ran word for word. 13 swapped Prometheus or Loki terms for neutral OpenTelemetry names. | Keeps the same questions without asking an OpenTelemetry viewer for a Prometheus label. |
+| **Telemetry stack** | Replaced Grafana's 5 Docker Compose services with one binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, `126,162` metric data points). | Testing how far one local database can go is the point of this run. |
+| **Agent interface** | Grafana gave OpenCode `mcp-grafana` and `gcx` skills. My runs gave it `bash`, my CLI, and the shipped 68-line `SKILL.md`. | `otel-desktop-viewer` ships a CLI today, not an MCP server yet. |
+| **Grader** | Same Haiku 5.5 grader and `k = 3` trials. On 13 trace-citation checks, swapped Tempo lookups for DuckDB lookups. | No Tempo server runs inside the viewer container. |
+| **Providers & cost** | Different inference providers on some pairs (for example, Fireworks vs `opencode-go` and OpenRouter), and several Grafana runs have no recorded cost. | Cross-stack tables compare tokens per trial instead of dollars. |
 {{< /eval-disclosure >}}
 
 On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact raw numbers (for example, 3 requests over 5 minutes is `0.0100 req/s`, while Prometheus scales that window up to `0.0125 req/s`, or about 3.75 requests).
@@ -333,14 +334,17 @@ On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact ra
 | `traceql-checkout-p99-by-service` | `10.7 s` (`10,715 ms`, `220` spans) | `13.6 s` | Tempo bucketed histogram p99 estimate |
 {{< /eval-disclosure >}}
 
-If you want to see every model I tested (including runs without a Grafana twin and my full 51-task API costs), all 19 `otel-desktop-viewer` runs live here:
+If you want to see every model I tested (including runs without a Grafana twin and my full 51-task API costs), all 22 `otel-desktop-viewer` runs live here:
 
-{{< eval-disclosure summary="Full 19-run otel-desktop-viewer lineup (12 models, with 51-task API costs)" toggle="Show 12 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 16 runs finished with no timeouts or grading errors." >}}
-{{< score-tabs id="all-odv-runs" label="All 19 otel-desktop-viewer v0.10.0 eval runs" effortMode="column" effortDefaults="DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
+{{< eval-disclosure summary="Full 22-run otel-desktop-viewer lineup (13 models, with 51-task API costs)" toggle="Show 13 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 19 runs finished with no timeouts or grading errors. Gemini 4 Helium (`high`) ran 130 trials on Google's direct API and completed the final 23 via OpenRouter after hitting a daily rate limit." >}}
+{{< score-tabs id="all-odv-runs" label="All 22 otel-desktop-viewer eval runs" effortMode="column" effortDefaults="Gemini 4 Helium:medium,DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
 {{< score-tab label="Clean-45" note="45 shared tasks where Prometheus, Tempo, and raw DuckDB maths agree (135 attempts per run)." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 98.5% | 95.6% | 166.2k | $36.68 |
+| Gemini 4 Helium | `high` | 97.8% | 95.6% | 287.4k | $23.69 |
+| Gemini 4 Helium | `medium` | 97.8% | 95.6% | 131.6k | $13.30 |
+| Gemini 4 Helium | `low` | 92.6% | 86.7% | 71.4k | $8.09 |
 | Gemini 4 Hydrogen | `low` | 86.6% | 80.0% | 67.0k | $9.71 |
 | Gemma 4 31B | `low` | 54.1% | 42.2% | 91.0k | $1.13 |
 | GPT-6 Luna | `xhigh` | 93.3% | 84.4% | 124.3k | $1.14 |
@@ -364,6 +368,9 @@ If you want to see every model I tested (including runs without a Grafana twin a
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 96.1% | 92.2% | 166.2k | $36.68 |
+| Gemini 4 Helium | `high` | 96.1% | 94.1% | 287.4k | $23.69 |
+| Gemini 4 Helium | `medium` | 96.7% | 92.2% | 131.6k | $13.30 |
+| Gemini 4 Helium | `low` | 89.5% | 82.4% | 71.4k | $8.09 |
 | Gemini 4 Hydrogen | `low` | 85.5% | 78.4% | 67.0k | $9.71 |
 | Gemma 4 31B | `low` | 52.3% | 37.3% | 91.0k | $1.13 |
 | GPT-6 Luna | `xhigh` | 94.1% | 86.3% | 124.3k | $1.14 |
@@ -387,6 +394,9 @@ If you want to see every model I tested (including runs without a Grafana twin a
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |
 | --- | --- | ---: | ---: | ---: | ---: |
 | Gemini 4 Neon | `medium` | 88.9% | 86.3% | 166.2k | $36.68 |
+| Gemini 4 Helium | `high` | 86.9% | 84.3% | 287.4k | $23.69 |
+| Gemini 4 Helium | `medium` | 86.3% | 84.3% | 131.6k | $13.30 |
+| Gemini 4 Helium | `low` | 83.0% | 76.5% | 71.4k | $8.09 |
 | Gemini 4 Hydrogen | `low` | 78.3% | 72.5% | 67.0k | $9.71 |
 | Gemma 4 31B | `low` | 48.4% | 37.3% | 91.0k | $1.13 |
 | GPT-6 Luna | `xhigh` | 83.7% | 74.5% | 124.3k | $1.14 |
@@ -409,15 +419,15 @@ If you want to see every model I tested (including runs without a Grafana twin a
 {{< /score-tabs >}}
 {{< /eval-disclosure >}}
 
+## Try Evals in v0.10.1
+
+Grab [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1) and import a Harbor, Inspect AI, Promptfoo, Parquet, or JSON/JSONL run right next to your local OpenTelemetry data.
+[The README](https://github.com/CtrlSpice/otel-desktop-viewer#getting-started) has install instructions for Homebrew, Docker, `go install`, and prebuilt binaries.
+Issues and PRs are welcome, as always.
+
 ## What's next
 
 I am pointing `o11y-bench` at `otel-desktop-viewer`'s upcoming MCP server next.
 Gemma already showed me where smaller models get stuck, so I am curious whether a small set of database-backed tools can keep the token savings while giving them better guardrails.
 
 More on that soon.
-
-## Try Evals in v0.10.1
-
-Grab [v0.10.1](https://github.com/CtrlSpice/otel-desktop-viewer/releases/tag/v0.10.1) and import a Harbor, Inspect AI, Promptfoo, Parquet, or JSON/JSONL run right next to your local OpenTelemetry data.
-[The README](https://github.com/CtrlSpice/otel-desktop-viewer#getting-started) has install instructions for Homebrew, Docker, `go install`, and prebuilt binaries.
-Issues and PRs are welcome, as always.
