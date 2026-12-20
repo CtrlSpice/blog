@@ -1,6 +1,7 @@
 {{- $summary := .Get "summary" | default "Full benchmark lineup" -}}
 {{- $toggle := .Get "toggle" | default "Show all" -}}
 {{- $footnote := .Get "footnote" | default "" -}}
+{{- $footnoteTitle := .Get "footnoteTitle" | default "" -}}
 {{- $open := .Get "open" | default false -}}
 {{- $markdown := .Get "markdown" | default false -}}
 <details class="eval-board-disclosure"{{ if $open }} open{{ end }}>
@@ -21,7 +22,10 @@
     {{- end }}
     {{- with $footnote }}
     <div class="eval-board-disclosure__footnote">
-      {{ $.Page.RenderString (dict "display" "block") . }}
+      {{- with $footnoteTitle }}
+      <p class="eval-board-disclosure__footnote-title">{{ . }}</p>
+      {{- end }}
+      {{ $.Page.RenderString (dict "display" "block") (replace . "\\n" "\n") }}
     </div>
     {{- end }}
   </div>

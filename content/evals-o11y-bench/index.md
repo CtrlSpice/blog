@@ -307,17 +307,19 @@ Even over MCP, one database only needs a handful of tools instead of a toolset p
 ## Keeping the test fair
 
 Both stacks ran the same 51 telemetry tasks through Harbor and OpenCode with the same grader and system prompt.
-Where I had to change something for a single local binary, I listed every difference and why below:
+Adapting a Grafana benchmark for `otel-desktop-viewer` still meant changing a few things, so here is the full setup side by side:
 
-{{< eval-disclosure summary="Where both runs matched and where I diverged" toggle="Show 6 areas" markdown=true >}}
-| Area | What matched or diverged | Why |
+{{< eval-disclosure summary="Benchmark setup: Grafana vs otel-desktop-viewer" toggle="Show setup" markdown=true footnoteTitle="Notes" footnote="- The 13 skipped tasks test Grafana dashboards (7) and Grafana APIs (6), which `otel-desktop-viewer` does not have. The 13 reworded prompts only swap Prometheus or Loki nouns for OpenTelemetry ones.\n- Because inference providers differ on some pairs and several Grafana runs have no recorded cost, cross-stack tables compare tokens per trial instead of dollars." >}}
+| Area | Grafana (`o11y-bench`) | `otel-desktop-viewer` |
 | --- | --- | --- |
-| **Tasks** | Kept all 51 telemetry tasks (none require PromQL, LogQL, or TraceQL). Skipped 13 Grafana-only tasks (7 dashboard, 6 API). | `otel-desktop-viewer` has no Grafana dashboards or datasource APIs. |
-| **Prompts** | Same system prompt (telling the agent the dataset's timestamp) and no extra hints. 38 tasks ran word for word. 13 swapped Prometheus or Loki terms for neutral OpenTelemetry names. | Keeps the same questions without asking an OpenTelemetry viewer for a Prometheus label. |
-| **Telemetry stack** | Replaced Grafana's 5 Docker Compose services with one binary and a `25.30 MiB` DuckDB file (`4,863` traces, `11,596` logs, `126,162` metric data points). | Testing how far one local database can go is the point of this run. |
-| **Agent interface** | Grafana gave OpenCode `mcp-grafana` and `gcx` skills. My runs gave it `bash`, my CLI, and the shipped 68-line `SKILL.md`. | `otel-desktop-viewer` ships a CLI today, not an MCP server yet. |
-| **Grader** | Same Haiku 5.5 grader and `k = 3` trials. On 13 trace-citation checks, swapped Tempo lookups for DuckDB lookups. | No Tempo server runs inside the viewer container. |
-| **Providers & cost** | Different inference providers on some pairs (for example, Fireworks vs `opencode-go` and OpenRouter), and several Grafana runs have no recorded cost. | Cross-stack tables compare tokens per trial instead of dollars. |
+| **Runner & agent** | Harbor + OpenCode (`k = 3`) | Harbor + OpenCode (`k = 3`) |
+| **Grader** | Claude Haiku 5.5 (`high`) | Claude Haiku 5.5 (`high`) |
+| **Tasks** | 64 total (51 telemetry, 13 Grafana-only) | 51 telemetry tasks (13 skipped) |
+| **Prompts** | Stock tasks + dataset timestamp | Same dataset timestamp, 38 verbatim, 13 neutral OpenTelemetry names |
+| **Backend** | 5 Docker services (`Grafana`, `Prometheus`, `Loki`, `Tempo`, `mcp-grafana`) | 1 binary + `25.30 MiB` DuckDB file |
+| **Agent tools** | `mcp-grafana` + `gcx` skills | `bash`, CLI, and 68-line `SKILL.md` |
+| **Trace checks** | Tempo HTTP lookup (`13` tasks) | DuckDB lookup (`13` tasks) |
+| **Providers** | Direct APIs, Fireworks (some unpriced) | Direct APIs, `opencode-go`, OpenRouter |
 {{< /eval-disclosure >}}
 
 On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact raw numbers (for example, 3 requests over 5 minutes is `0.0100 req/s`, while Prometheus scales that window up to `0.0125 req/s`, or about 3.75 requests).
@@ -336,7 +338,7 @@ On 6 of the 51 tasks, Prometheus or Tempo's estimates disagree with the exact ra
 
 If you want to see every model I tested (including runs without a Grafana twin and my full 51-task API costs), all 22 `otel-desktop-viewer` runs live here:
 
-{{< eval-disclosure summary="Full 22-run otel-desktop-viewer lineup (13 models, with 51-task API costs)" toggle="Show 13 models" footnote="Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored. Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1), while the other 19 runs finished with no timeouts or grading errors. Gemini 4 Helium (`high`) ran 130 trials on Google's direct API and completed the final 23 via OpenRouter after hitting a daily rate limit." >}}
+{{< eval-disclosure summary="Full 22-run otel-desktop-viewer lineup (13 models, with 51-task API costs)" toggle="Show 13 models" footnoteTitle="Notes" footnote="- Gemini 4 Hydrogen (`low`) counts 152/153 valid graded trials (134/135 in `Clean-45`) because one grading call errored.\n- Three timeout trials count as failures in the 153-trial denominator (Qwen 3.8 27B `none` x2 and Gemma 4 31B `low` x1). The other 19 runs finished with no timeouts or grading errors.\n- Gemini 4 Helium (`high`) ran 130 trials on Google's direct API and completed the final 23 via OpenRouter after hitting a daily rate limit." >}}
 {{< score-tabs id="all-odv-runs" label="All 22 otel-desktop-viewer eval runs" effortMode="column" effortDefaults="Gemini 4 Helium:medium,DeepSeek V4.1 Flash:max,Qwen 3.8 27B:xhigh" >}}
 {{< score-tab label="Clean-45" note="45 shared tasks where Prometheus, Tempo, and raw DuckDB maths agree (135 attempts per run)." >}}
 | Model | Reasoning | Pass@1 | Pass^3 | Tokens / trial | 51-task cost |

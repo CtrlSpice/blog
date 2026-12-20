@@ -817,6 +817,21 @@
   margin-top: 0.35rem;
 }
 
+.post-content .eval-board-disclosure__footnote-title {
+  margin: 0 0 0.35rem;
+  color: var(--st-heading);
+  font-weight: 600;
+}
+
+.post-content .eval-board-disclosure__footnote ul {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+}
+
+.post-content .eval-board-disclosure__footnote li + li {
+  margin-top: 0.25rem;
+}
+
 @media (max-width: 600px) {
   .post-content .score-tabs__legend {
     order: 2;
