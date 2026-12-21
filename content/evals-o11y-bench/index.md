@@ -233,7 +233,7 @@ That is why the table below has three tabs.
 {{< /score-tab >}}
 {{< /score-tabs >}}
 
-{{< lulu-note pose="checkered" side="right" plain=true >}}
+{{< lulu-note pose="checkered" side="left" plain=true >}}
 `otel-desktop-viewer` did really well!
 {{< /lulu-note >}}
 
