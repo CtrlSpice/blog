@@ -1,0 +1,65 @@
+{{- $title := .Get "title" | default "" -}}
+{{- $label := .Get "label" | default "" -}}
+{{- $allowedPoses := slice "curious" "happy" "skeptical" "surprised" "calm" "head-tilt" "skeptical-tilt" "checkered" -}}
+{{- $requestedPose := .Get "pose" | default "curious" | lower -}}
+{{- $pose := cond (in $allowedPoses $requestedPose) $requestedPose "curious" -}}
+{{- $side := .Get "side" | default "left" | lower -}}
+{{- $rawPlain := .Get "plain" -}}
+{{- $plain := or (eq $rawPlain true) (eq $rawPlain "true") -}}
+{{- $rawCollapsible := .Get "collapsible" -}}
+{{- $collapsible := and (or (eq $rawCollapsible true) (eq $rawCollapsible "true")) (or $label $title) -}}
+{{- $rawOpen := .Get "open" -}}
+{{- $open := or (eq $rawOpen true) (eq $rawOpen "true") -}}
+{{- $isHeadTilt := or (eq $pose "head-tilt") (eq $pose "skeptical-tilt") -}}
+{{- $isCheckered := eq $pose "checkered" -}}
+{{- $renderedTitle := cond (ne $title "") ($.Page.RenderString $title) "" -}}
+{{- $ariaLabel := (cond (ne $renderedTitle "") ($renderedTitle | plainify) "") | default $label | default "Lulu's note" -}}
+{{- $body := strings.TrimSpace .Inner -}}
+<aside class="lulu-note{{ if eq $side "right" }} lulu-note--right{{ end }}{{ if $collapsible }} lulu-note--collapsible{{ end }}{{ if $plain }} lulu-note--plain{{ end }}" aria-label="{{ $ariaLabel }}">
+  {{- if $isHeadTilt }}
+  <picture class="lulu-note__media">
+    <source srcset="/images/lulu/skeptical.png" media="(prefers-reduced-motion: reduce)">
+    <img class="lulu-note__sprite" src="/images/lulu/skeptical-tilt.gif" alt="" aria-hidden="true" width="64" height="64">
+  </picture>
+  {{- else if $isCheckered }}
+  <picture class="lulu-note__media">
+    <source srcset="/images/lulu/lulu-checkered.png" media="(prefers-reduced-motion: reduce)">
+    <img class="lulu-note__sprite lulu-note__sprite--wide" src="/images/lulu/lulu-checkered.gif" alt="" aria-hidden="true" width="80" height="64">
+  </picture>
+  {{- else }}
+  <span class="lulu-note__media">
+    <img class="lulu-note__sprite" src="/images/lulu/{{ $pose }}.png" alt="" aria-hidden="true" width="64" height="64">
+  </span>
+  {{- end }}
+  {{- if $collapsible }}
+  <details class="lulu-note__details"{{ if $open }} open{{ end }}>
+    <summary class="lulu-note__header lulu-note__summary">
+      <span class="lulu-note__header-text">
+        {{- with $label }}<span class="lulu-note__label">{{ . }}</span>{{ end }}
+        {{- with $title }}<span class="lulu-note__title">{{ $renderedTitle }}</span>{{ end }}
+      </span>
+      <span class="lulu-note__toggle" aria-hidden="true">
+        <span class="lulu-note__show-more">Show</span>
+        <span class="lulu-note__show-less">Hide</span>
+      </span>
+    </summary>
+    {{- with $body }}
+    <div class="lulu-note__body">
+      {{ $.Page.RenderString (dict "display" "block") . }}
+    </div>
+    {{- end }}
+  </details>
+  {{- else }}
+  {{- if or $label $title }}
+  <header class="lulu-note__header">
+    {{- with $label }}<span class="lulu-note__label">{{ . }}</span>{{ end }}
+    {{- with $title }}<p class="lulu-note__title">{{ $renderedTitle }}</p>{{ end }}
+  </header>
+  {{- end }}
+  {{- with $body }}
+  <div class="lulu-note__body">
+    {{ $.Page.RenderString (dict "display" "block") . }}
+  </div>
+  {{- end }}
+  {{- end }}
+</aside>

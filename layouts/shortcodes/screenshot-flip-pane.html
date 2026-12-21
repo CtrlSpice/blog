@@ -1,0 +1,21 @@
+{{- $label := .Get "label" | default "View" -}}
+{{- $src := .Get "src" -}}
+{{- $lightSrc := .Get "lightSrc" -}}
+{{- $width := .Get "width" -}}
+{{- $height := .Get "height" -}}
+{{- $caption := .Get "caption" -}}
+{{- $alt := .Get "alt" | default "" -}}
+<div class="screenshot-flip__panel{{ if $lightSrc }} screenshot-flip--themed{{ end }}" data-label="{{ $label }}">
+  <span class="screenshot-flip__label">{{ $label }}</span>
+  <figure class="screenshot-flip__figure">
+    {{- if $lightSrc }}
+    <a class="screenshot-flip__link screenshot-flip__dark" href="{{ $src }}"><img class="screenshot-flip__img" src="{{ $src }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+    <a class="screenshot-flip__link screenshot-flip__light" href="{{ $lightSrc }}"><img class="screenshot-flip__img" src="{{ $lightSrc }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+    {{- else }}
+    <a class="screenshot-flip__link" href="{{ $src }}"><img class="screenshot-flip__img" src="{{ $src }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} alt="{{ $alt }}" loading="lazy"></a>
+    {{- end }}
+    {{- with $caption }}
+    <figcaption class="screenshot-flip__caption">{{ $.Page.RenderString . }}</figcaption>
+    {{- end }}
+  </figure>
+</div>

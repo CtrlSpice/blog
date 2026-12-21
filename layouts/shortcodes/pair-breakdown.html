@@ -1,0 +1,101 @@
+{{- $id := .Get "id" | default (printf "pair-breakdown-%d" .Ordinal) -}}
+{{- $label := .Get "label" | default "Single-task paired comparison" -}}
+{{- $family := .Get "family" | default "" -}}
+{{- $model := .Get "model" | default "" -}}
+{{- $effort := .Get "effort" | default "" -}}
+{{- $task := .Get "task" | default "" -}}
+{{- $topLabel := .Get "topLabel" | default "Top" -}}
+{{- $topTurn1 := .Get "topTurn1" | default "" -}}
+{{- $topToolCalls := .Get "topToolCalls" | default "" -}}
+{{- $topPeakContext := .Get "topPeakContext" | default "" -}}
+{{- $topTotal := .Get "topTotal" | default "" -}}
+{{- $topDelta := .Get "topDelta" | default "" -}}
+{{- $topDeltaTone := .Get "topDeltaTone" | default "ahead" -}}
+{{- $topRatio := .Get "topRatio" | default "0" -}}
+{{- $bottomLabel := .Get "bottomLabel" | default "Bottom" -}}
+{{- $bottomTurn1 := .Get "bottomTurn1" | default "" -}}
+{{- $bottomToolCalls := .Get "bottomToolCalls" | default "" -}}
+{{- $bottomPeakContext := .Get "bottomPeakContext" | default "" -}}
+{{- $bottomTotal := .Get "bottomTotal" | default "" -}}
+{{- $bottomRatio := .Get "bottomRatio" | default "0" -}}
+{{- $topColor := .Get "topColor" | default "" -}}
+{{- $bottomColor := .Get "bottomColor" | default "" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $styleParts := slice -}}
+{{- with $topColor }}{{ $styleParts = $styleParts | append (printf "--pb-top-color: %s;" .) }}{{ end -}}
+{{- with $bottomColor }}{{ $styleParts = $styleParts | append (printf "--pb-bottom-color: %s;" .) }}{{ end -}}
+<section class="score-tabs pair-breakdown" id="{{ $id }}" aria-label="{{ $label }}"{{ if gt (len $styleParts) 0 }} style="{{ delimit $styleParts " " | safeCSS }}"{{ end }}>
+  <div class="score-tabs__bar"{{ with $family }} data-family="{{ . }}"{{ end }}>
+    {{- with $model }}
+    <div class="score-tabs__model-row">
+      {{- with $family }}
+      <span class="score-tabs__model-icon score-tabs__model-icon--{{ . }}" aria-hidden="true"></span>
+      {{- end }}
+      <span class="score-tabs__model-name pair-breakdown__model">{{ . }}</span>
+      {{- with $effort }}
+      <span class="score-tabs__effort-tag">{{ . }}</span>
+      {{- end }}
+    </div>
+    {{- end }}
+    {{- with $task }}
+    <span class="pair-breakdown__task">{{ . }}</span>
+    {{- end }}
+  </div>
+  <div class="score-tabs__table-wrap"{{ with $family }} data-family="{{ . }}"{{ end }}>
+    <table aria-label="{{ $label }}">
+      <thead>
+        <tr>
+          <th scope="col">Stack</th>
+          <th scope="col" class="pair-breakdown__num">Tool calls</th>
+          <th scope="col" class="pair-breakdown__num">Turn 1</th>
+          <th scope="col" class="pair-breakdown__num">Peak context</th>
+          <th scope="col" class="pair-breakdown__total">Total tokens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="pair-breakdown__row--top">
+          <td>
+            <span class="pair-breakdown__stack">
+              <span class="score-tabs__legend-swatch score-tabs__legend-swatch--top" aria-hidden="true"></span>
+              <span class="pair-breakdown__stack-name">{{ $topLabel }}</span>
+            </span>
+          </td>
+          <td class="pair-breakdown__num">{{ $topToolCalls }}</td>
+          <td class="pair-breakdown__num">{{ $topTurn1 }}</td>
+          <td class="pair-breakdown__num">{{ $topPeakContext }}</td>
+          <td class="pair-breakdown__total">
+            <span class="score-tabs__token-row">
+              <span class="score-tabs__token-bar score-tabs__token-bar--top" style="--bar-ratio: {{ $topRatio }};" aria-hidden="true"></span>
+              <span class="score-tabs__token-label pair-breakdown__total-label">
+                <span>{{ $topTotal }}</span>
+                {{- with $topDelta }}
+                <span class="score-tabs__val-delta score-tabs__val-delta--{{ $topDeltaTone }}">{{ . }}</span>
+                {{- end }}
+              </span>
+            </span>
+          </td>
+        </tr>
+        <tr class="pair-breakdown__row--bottom">
+          <td>
+            <span class="pair-breakdown__stack">
+              <span class="score-tabs__legend-swatch score-tabs__legend-swatch--bottom" aria-hidden="true"></span>
+              <span class="pair-breakdown__stack-name">{{ $bottomLabel }}</span>
+            </span>
+          </td>
+          <td class="pair-breakdown__num">{{ $bottomToolCalls }}</td>
+          <td class="pair-breakdown__num">{{ $bottomTurn1 }}</td>
+          <td class="pair-breakdown__num">{{ $bottomPeakContext }}</td>
+          <td class="pair-breakdown__total">
+            <span class="score-tabs__token-row">
+              <span class="score-tabs__token-bar score-tabs__token-bar--bottom" style="--bar-ratio: {{ $bottomRatio }};" aria-hidden="true"></span>
+              <span class="score-tabs__token-label pair-breakdown__total-label">{{ $bottomTotal }}</span>
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {{- with $caption }}
+  <p class="score-tabs__caption">{{ $.Page.RenderString . }}</p>
+  {{- end }}
+</section>

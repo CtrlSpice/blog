@@ -1,0 +1,26 @@
+{{- $id := .Get "id" | default (printf "score-tabs-%d" .Ordinal) -}}
+{{- $label := .Get "label" | default "Scoring view" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $paired := .Get "paired" | default false -}}
+{{- $effortMode := .Get "effortMode" | default "" -}}
+{{- $effortDefaults := .Get "effortDefaults" | default "" -}}
+{{- $topLabel := .Get "topLabel" | default "" -}}
+{{- $bottomLabel := .Get "bottomLabel" | default "" -}}
+<section class="score-tabs{{ if $paired }} score-tabs--paired{{ end }}" id="{{ $id }}" aria-label="{{ $label }}"{{ with $effortMode }} data-effort-mode="{{ . }}"{{ end }}{{ with $effortDefaults }} data-effort-defaults="{{ . }}"{{ end }}{{ with $topLabel }} data-top-label="{{ . }}"{{ end }}{{ with $bottomLabel }} data-bottom-label="{{ . }}"{{ end }}>
+  <div class="score-tabs__bar" hidden>
+    <div class="score-tabs__tablist" role="tablist" aria-label="{{ $label }}"></div>
+  </div>
+  <template class="score-tabs__tab-template">
+    <button type="button" class="score-tabs__tab" role="tab"></button>
+  </template>
+  <div class="score-tabs__panels">{{ .Inner }}</div>
+  {{- with $caption }}
+  <p class="score-tabs__caption">{{ $.Page.RenderString . }}</p>
+  {{- end }}
+{{- if not (.Page.Store.Get "scoreTabsScriptLoaded") -}}
+  {{- .Page.Store.Set "scoreTabsScriptLoaded" true -}}
+  {{- with resources.Get "js/score-tabs.js" | fingerprint }}
+  <script type="module" src="{{ .RelPermalink }}"></script>
+  {{- end }}
+{{- end -}}
+</section>

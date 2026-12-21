@@ -1,0 +1,225 @@
+/* Full-width screenshot flip toggle and 2x2 editorial spotlight grid,
+   matching Madoromi seasonal tokens and score-tabs segmented pill craft. */
+
+.post-content .screenshot-flip,
+.post-content .spotlight-grid {
+  --es-canvas: var(--color-base-100, var(--theme));
+  --es-surface: var(--color-base-200, var(--entry));
+  --es-border: var(--color-highlight-low, var(--border));
+  --es-rule: var(--color-highlight-med, var(--border));
+  --es-heading: var(--color-base-content, var(--primary));
+  --es-subtle: var(--color-subtle, var(--secondary));
+  --es-primary: var(--color-primary, #694d80);
+
+  margin-block: var(--content-gap);
+  min-width: 0;
+}
+
+:root[data-theme='dark'] .post-content .screenshot-flip,
+:root[data-theme='dark'] .post-content .spotlight-grid {
+  --es-primary: var(--color-primary, #caace5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .post-content .screenshot-flip,
+  :root:not([data-theme='light']) .post-content .spotlight-grid {
+    --es-primary: var(--color-primary, #caace5);
+  }
+}
+
+.post-content .screenshot-flip [hidden] {
+  display: none;
+}
+
+/* Segmented pill toggle matching score-tabs.css with concentric radii. */
+.post-content .screenshot-flip__bar {
+  margin-bottom: 0.65rem;
+}
+
+.post-content .screenshot-flip__tablist {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px;
+  background: var(--es-surface);
+  border: 1px solid var(--es-border);
+  border-radius: var(--radius, 8px);
+}
+
+.post-content .screenshot-flip__tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.post-content .screenshot-flip__tab {
+  padding: 0.36rem 0.78rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius, 8px) - 3px);
+  color: var(--es-subtle);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .post-content .screenshot-flip__tab[aria-selected='false']:hover {
+    color: var(--es-heading);
+    background: color-mix(in srgb, var(--es-border) 55%, transparent);
+  }
+}
+
+.post-content .screenshot-flip__tab[aria-selected='true'] {
+  color: var(--es-heading);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--es-primary) 12%, var(--es-canvas));
+  border-color: color-mix(in srgb, var(--es-primary) 36%, var(--es-border));
+}
+
+.post-content .screenshot-flip__tab:focus-visible,
+.post-content .screenshot-flip__panel:focus-visible,
+.post-content .screenshot-flip__link:focus-visible,
+.post-content .spotlight-tile__link:focus-visible {
+  outline: 2px solid var(--es-primary);
+  outline-offset: 2px;
+}
+
+/* No-JS fallback keeps panes stacked with visible labels; JS sets role="tabpanel". */
+.post-content .screenshot-flip__panel + .screenshot-flip__panel {
+  margin-top: 1.25rem;
+}
+
+.post-content .screenshot-flip__panel[role='tabpanel'] {
+  margin-top: 0;
+  border-radius: var(--radius, 8px);
+}
+
+.post-content .screenshot-flip__panel[role='tabpanel'] .screenshot-flip__label {
+  display: none;
+}
+
+.post-content .screenshot-flip__label {
+  display: block;
+  margin: 0 0 0.45rem;
+  color: var(--es-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.post-content .screenshot-flip__figure,
+.post-content .spotlight-tile {
+  margin: 0;
+  min-width: 0;
+}
+
+.post-content .screenshot-flip__link,
+.post-content .spotlight-tile__link {
+  display: block;
+  border-radius: var(--radius, 8px);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.post-content .screenshot-flip__img,
+.post-content .spotlight-tile__img {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--es-border);
+  border-radius: var(--radius, 8px);
+}
+
+@media (hover: hover) {
+  .post-content .screenshot-flip__link:hover .screenshot-flip__img,
+  .post-content .spotlight-tile__link:hover .spotlight-tile__img {
+    border-color: var(--es-rule);
+  }
+}
+
+.post-content figure.screenshot-flip__figure > figcaption.screenshot-flip__caption {
+  margin: 0.55rem 0 0;
+  color: var(--es-subtle);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.post-content .screenshot-flip__caption code,
+.post-content .spotlight-tile__caption code {
+  padding: 0.06rem 0.28rem;
+  font-size: 0.84em;
+}
+
+/* Dark/light image swap matching screenshots.css, plus no-JS prefers-color-scheme support. */
+.post-content .screenshot-flip__light,
+.post-content .spotlight-tile__light {
+  display: none;
+}
+
+:root[data-theme='light'] .post-content .screenshot-flip--themed .screenshot-flip__dark,
+:root[data-theme='light'] .post-content .spotlight-tile--themed .spotlight-tile__dark {
+  display: none;
+}
+
+:root[data-theme='light'] .post-content .screenshot-flip--themed .screenshot-flip__light,
+:root[data-theme='light'] .post-content .spotlight-tile--themed .spotlight-tile__light {
+  display: block;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .post-content .screenshot-flip--themed .screenshot-flip__dark,
+  :root:not([data-theme='dark']) .post-content .spotlight-tile--themed .spotlight-tile__dark {
+    display: none;
+  }
+
+  :root:not([data-theme='dark']) .post-content .screenshot-flip--themed .screenshot-flip__light,
+  :root:not([data-theme='dark']) .post-content .spotlight-tile--themed .spotlight-tile__light {
+    display: block;
+  }
+}
+
+/* 2x2 editorial spotlight grid constrained to the standard post column. */
+.post-content .spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 1rem;
+}
+
+.post-content figure.spotlight-tile > figcaption.spotlight-tile__meta {
+  margin: 0.5rem 0 0;
+  text-align: left;
+}
+
+.post-content .spotlight-tile__title {
+  display: block;
+  color: var(--es-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.post-content .spotlight-tile__caption {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--es-subtle);
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .post-content .spotlight-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}

@@ -1,0 +1,17 @@
+{{- $id := .Get "id" | default (printf "screenshot-flip-%d" .Ordinal) -}}
+{{- $label := .Get "label" | default "Screenshots" -}}
+<section class="screenshot-flip" id="{{ $id }}" aria-label="{{ $label }}">
+  <div class="screenshot-flip__bar" hidden>
+    <div class="screenshot-flip__tablist" role="tablist" aria-label="{{ $label }}"></div>
+  </div>
+  <template class="screenshot-flip__tab-template">
+    <button type="button" class="screenshot-flip__tab" role="tab"></button>
+  </template>
+  <div class="screenshot-flip__panels">{{ .Inner }}</div>
+{{- if not (.Page.Store.Get "screenshotFlipScriptLoaded") -}}
+  {{- .Page.Store.Set "screenshotFlipScriptLoaded" true -}}
+  {{- with resources.Get "js/screenshot-flip.js" | fingerprint }}
+  <script type="module" src="{{ .RelPermalink }}"></script>
+  {{- end }}
+{{- end -}}
+</section>

@@ -1,0 +1,32 @@
+{{- $summary := .Get "summary" | default "Full benchmark lineup" -}}
+{{- $toggle := .Get "toggle" | default "Show all" -}}
+{{- $footnote := .Get "footnote" | default "" -}}
+{{- $footnoteTitle := .Get "footnoteTitle" | default "" -}}
+{{- $open := .Get "open" | default false -}}
+{{- $markdown := .Get "markdown" | default false -}}
+<details class="eval-board-disclosure"{{ if $open }} open{{ end }}>
+  <summary>
+    <span class="eval-board-disclosure__title">{{ .Page.RenderString $summary }}</span>
+    <span class="score-tabs__toggle" aria-hidden="true">
+      <span class="score-tabs__show-more">{{ $toggle }}</span>
+      <span class="score-tabs__show-less">Hide</span>
+    </span>
+  </summary>
+  <div class="eval-board-disclosure__body">
+    {{- if $markdown }}
+    <div class="eval-board-disclosure__table-wrap">
+      {{ .Page.RenderString (dict "display" "block") (strings.TrimSpace .Inner) }}
+    </div>
+    {{- else }}
+    {{ .Inner }}
+    {{- end }}
+    {{- with $footnote }}
+    <div class="eval-board-disclosure__footnote">
+      {{- with $footnoteTitle }}
+      <p class="eval-board-disclosure__footnote-title">{{ . }}</p>
+      {{- end }}
+      {{ $.Page.RenderString (dict "display" "block") (replace . "\\n" "\n") }}
+    </div>
+    {{- end }}
+  </div>
+</details>

@@ -1,10 +1,14 @@
 /* Keep data tables open and readable: horizontal rules separate rows without
    boxing every value into its own cell. */
 
+.md-content.post-content table:not(.highlighttable) {
+  font-variant-numeric: tabular-nums;
+}
+
 .md-content.post-content table:not(.highlighttable) th,
 .md-content.post-content table:not(.highlighttable) td {
   border: 0;
-  border-bottom: 1px solid var(--color-highlight-med);
+  border-bottom: 1px solid var(--color-highlight-med, var(--border));
 }
 
 .md-content.post-content table:not(.highlighttable) tbody tr:last-child td {
