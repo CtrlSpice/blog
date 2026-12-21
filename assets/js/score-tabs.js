@@ -154,8 +154,8 @@ function createLegend(topLabel, bottomLabel, family = '') {
   const swatchesCol = document.createElement('div');
   swatchesCol.className = 'score-tabs__legend-col';
   swatchesCol.append(
-    makeItem('top', `${topLabel} (top)`),
-    makeItem('bottom', `${bottomLabel} (bottom)`)
+    makeItem('top', topLabel),
+    makeItem('bottom', `vs ${bottomLabel}`)
   );
 
   legend.append(swatchesCol, dotsCol);
