@@ -26,6 +26,7 @@
         {{- block "main" . }}{{ end }}
     </main>
     {{ partialCached "footer.html" . .Layout .Kind (.Param "hideFooter") (.Param "ShowCodeCopyButtons") (.HasShortcode "mermaid") -}}
+    {{ partial "smallweb-seal.html" . }}
     {{ partial "contact-footer.html" . }}
 </body>
 
