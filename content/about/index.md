@@ -21,7 +21,7 @@ My main project is [otel-desktop-viewer](https://github.com/CtrlSpice/otel-deskt
 Humans get fast local waterfalls and interactive charts right inside chat, while coding agents get compact CLI and Model Context Protocol (MCP) tools instead of raw JSON dumps.
 Lately I've been running thousands of agent-eval trials through it to see where models debug incidents cleanly and where they ring the same tool 1,072 times in a row.
 
-On the side, I draw and script pixel art for [Lulu](https://github.com/CtrlSpice/lulu) (the pink axolotl napping on the desk above), poke at experimental systems languages, and solder small hardware projects.
+On the side, I draw and script pixel art for [Lulu](https://github.com/CtrlSpice/lulu) (the pink axolotl napping on the desk above) and poke at experimental systems languages.
 
 Away from the keyboard: fibre craft, sustainability, car-free bike life in the coastal rain, and Formula 1.
 
