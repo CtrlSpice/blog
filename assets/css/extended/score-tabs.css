@@ -52,6 +52,9 @@
 .post-content .score-tabs [data-family='gemini'] { --st-family-color: #8b99ff; }
 .post-content .score-tabs [data-family='gemma'] { --st-family-color: #43c6ff; }
 .post-content .score-tabs [data-family='zhipu'] { --st-family-color: #75cfe3; }
+.post-content .score-tabs [data-family='mistral'] { --st-family-color: #ffa815; }
+.post-content .score-tabs [data-family='kimi'] { --st-family-color: #4fe4f6; }
+.post-content .score-tabs [data-family='meta'] { --st-family-color: #6286f9; }
 
 :root[data-theme='light'] .post-content .score-tabs [data-family='openai'] { --st-family-color: #048277; }
 :root[data-theme='light'] .post-content .score-tabs [data-family='deepseek'] { --st-family-color: #254ed7; }
@@ -61,6 +64,9 @@
 :root[data-theme='light'] .post-content .score-tabs [data-family='gemini'] { --st-family-color: #566efb; }
 :root[data-theme='light'] .post-content .score-tabs [data-family='gemma'] { --st-family-color: #008df3; }
 :root[data-theme='light'] .post-content .score-tabs [data-family='zhipu'] { --st-family-color: #158998; }
+:root[data-theme='light'] .post-content .score-tabs [data-family='mistral'] { --st-family-color: #ff7108; }
+:root[data-theme='light'] .post-content .score-tabs [data-family='kimi'] { --st-family-color: #00b3cb; }
+:root[data-theme='light'] .post-content .score-tabs [data-family='meta'] { --st-family-color: #2633c7; }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) .post-content .score-tabs [data-family='openai'] { --st-family-color: #048277; }
@@ -71,6 +77,9 @@
   :root:not([data-theme='dark']) .post-content .score-tabs [data-family='gemini'] { --st-family-color: #566efb; }
   :root:not([data-theme='dark']) .post-content .score-tabs [data-family='gemma'] { --st-family-color: #008df3; }
   :root:not([data-theme='dark']) .post-content .score-tabs [data-family='zhipu'] { --st-family-color: #158998; }
+  :root:not([data-theme='dark']) .post-content .score-tabs [data-family='mistral'] { --st-family-color: #ff7108; }
+  :root:not([data-theme='dark']) .post-content .score-tabs [data-family='kimi'] { --st-family-color: #00b3cb; }
+  :root:not([data-theme='dark']) .post-content .score-tabs [data-family='meta'] { --st-family-color: #2633c7; }
 }
 
 .post-content .score-tabs {
@@ -379,6 +388,21 @@
 .post-content .score-tabs__model-icon--zhipu {
   mask-image: url('/images/models/zhipu.svg');
   -webkit-mask-image: url('/images/models/zhipu.svg');
+}
+
+.post-content .score-tabs__model-icon--mistral {
+  mask-image: url('/images/models/mistral.svg');
+  -webkit-mask-image: url('/images/models/mistral.svg');
+}
+
+.post-content .score-tabs__model-icon--kimi {
+  mask-image: url('/images/models/kimi.svg');
+  -webkit-mask-image: url('/images/models/kimi.svg');
+}
+
+.post-content .score-tabs__model-icon--meta {
+  mask-image: url('/images/models/meta.svg');
+  -webkit-mask-image: url('/images/models/meta.svg');
 }
 
 .post-content .score-tabs__model-name {

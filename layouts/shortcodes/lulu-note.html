@@ -1,6 +1,6 @@
 {{- $title := .Get "title" | default "" -}}
 {{- $label := .Get "label" | default "" -}}
-{{- $allowedPoses := slice "curious" "happy" "skeptical" "surprised" "calm" "head-tilt" "skeptical-tilt" "checkered" -}}
+{{- $allowedPoses := slice "curious" "happy" "skeptical" "surprised" "calm" "head-tilt" "skeptical-tilt" "checkered" "blue" -}}
 {{- $requestedPose := .Get "pose" | default "curious" | lower -}}
 {{- $pose := cond (in $allowedPoses $requestedPose) $requestedPose "curious" -}}
 {{- $side := .Get "side" | default "left" | lower -}}
@@ -11,7 +11,7 @@
 {{- $rawOpen := .Get "open" -}}
 {{- $open := or (eq $rawOpen true) (eq $rawOpen "true") -}}
 {{- $isHeadTilt := or (eq $pose "head-tilt") (eq $pose "skeptical-tilt") -}}
-{{- $isCheckered := eq $pose "checkered" -}}
+{{- $isFlag := or (eq $pose "checkered") (eq $pose "blue") -}}
 {{- $renderedTitle := cond (ne $title "") ($.Page.RenderString $title) "" -}}
 {{- $ariaLabel := (cond (ne $renderedTitle "") ($renderedTitle | plainify) "") | default $label | default "Lulu's note" -}}
 {{- $body := strings.TrimSpace .Inner -}}
@@ -21,10 +21,10 @@
     <source srcset="/images/lulu/skeptical.png" media="(prefers-reduced-motion: reduce)">
     <img class="lulu-note__sprite" src="/images/lulu/skeptical-tilt.gif" alt="" aria-hidden="true" width="64" height="64">
   </picture>
-  {{- else if $isCheckered }}
+  {{- else if $isFlag }}
   <picture class="lulu-note__media">
-    <source srcset="/images/lulu/lulu-checkered.png" media="(prefers-reduced-motion: reduce)">
-    <img class="lulu-note__sprite lulu-note__sprite--wide" src="/images/lulu/lulu-checkered.gif" alt="" aria-hidden="true" width="80" height="64">
+    <source srcset="/images/lulu/lulu-{{ $pose }}.png" media="(prefers-reduced-motion: reduce)">
+    <img class="lulu-note__sprite lulu-note__sprite--wide" src="/images/lulu/lulu-{{ $pose }}.gif" alt="" aria-hidden="true" width="80" height="64">
   </picture>
   {{- else }}
   <span class="lulu-note__media">
