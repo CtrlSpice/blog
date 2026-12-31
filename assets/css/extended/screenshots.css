@@ -151,6 +151,102 @@ figure.screenshot-slide--themed > figcaption {
   }
 }
 
+.post-content .side-figure {
+  --side-figure-width: 192px;
+  display: grid;
+  grid-template-columns: var(--side-figure-width) minmax(0, 1fr);
+  column-gap: 1.75rem;
+  align-items: start;
+  margin: 0 0 var(--content-gap);
+}
+
+.post-content .side-figure--right {
+  grid-template-columns: minmax(0, 1fr) var(--side-figure-width);
+}
+
+.post-content .side-figure--right > figure.side-figure__media {
+  order: 2;
+}
+
+.post-content .side-figure--end {
+  align-items: end;
+}
+
+.post-content .side-figure--right.side-figure--end:has(img[src$='/qwen-pelican.png']) {
+  display: flow-root;
+}
+
+.post-content .side-figure--right.side-figure--end > figure.side-figure__media:has(img[src$='/qwen-pelican.png']) {
+  float: right;
+  width: var(--side-figure-width);
+  max-width: 100%;
+  padding-top: 106px;
+  margin: 0 clamp(0px, 7vw - 48px, 44px) -20px 16px;
+  shape-outside: inset(136px 0 0 0);
+}
+
+.post-content figure.side-figure__media {
+  margin: 0;
+  min-width: 0;
+}
+
+.post-content figure.side-figure__media > img.side-figure__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+.post-content .side-figure--pixel figure.side-figure__media > img.side-figure__img {
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  image-rendering: pixelated;
+}
+
+.post-content figure.side-figure__media > figcaption.side-figure__caption {
+  margin: 0.45rem 0 0;
+  color: var(--secondary);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.post-content .side-figure__body {
+  min-width: 0;
+}
+
+.post-content .side-figure__body > ul:first-child,
+.post-content .side-figure__body > :first-child {
+  margin-top: 0;
+}
+
+.post-content .side-figure__body > ul:last-child,
+.post-content .side-figure__body > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .post-content :is(.side-figure, .side-figure--right, .side-figure--right.side-figure--end:has(img[src$='/qwen-pelican.png'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.15rem;
+  }
+
+  .post-content .side-figure--right.side-figure--end > figure.side-figure__media:has(img[src$='/qwen-pelican.png']),
+  .post-content figure.side-figure__media {
+    float: none;
+    shape-outside: none;
+    padding-top: 0;
+    width: min(100%, 192px);
+    margin: 0 auto;
+  }
+}
+
 /* Fullscreen <dialog> screenshot lightbox */
 
 .post-content figure > a:has(> img) {

@@ -1,0 +1,31 @@
+{{- $rawSrc := .Get "src" | default "" -}}
+{{- $src := $rawSrc -}}
+{{- if $rawSrc -}}
+  {{- with $.Page.Resources.Get $rawSrc -}}
+    {{- $src = .RelPermalink -}}
+  {{- end -}}
+{{- end -}}
+{{- $alt := .Get "alt" | default "" -}}
+{{- $caption := .Get "caption" | default "" -}}
+{{- $width := .Get "width" | default "192" -}}
+{{- $height := .Get "height" | default "128" -}}
+{{- $side := .Get "side" | default "left" | lower -}}
+{{- $align := .Get "align" | default "start" | lower -}}
+{{- $rawPixel := .Get "pixel" -}}
+{{- $pixel := or (eq $rawPixel true) (eq $rawPixel "true") -}}
+{{- $body := strings.TrimSpace .Inner -}}
+<div class="side-figure{{ if eq $side "right" }} side-figure--right{{ end }}{{ if eq $align "end" }} side-figure--end{{ end }}{{ if $pixel }} side-figure--pixel{{ end }}" style="--side-figure-width: {{ $width }}px;">
+  {{- if $src }}
+  <figure class="side-figure__media">
+    <img class="side-figure__img" src="{{ $src }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $alt }}" loading="lazy">
+    {{- with $caption }}
+    <figcaption class="side-figure__caption">{{ $.Page.RenderString . }}</figcaption>
+    {{- end }}
+  </figure>
+  {{- end }}
+  {{- with $body }}
+  <div class="side-figure__body">
+    {{ $.Page.RenderString (dict "display" "block") . }}
+  </div>
+  {{- end }}
+</div>
