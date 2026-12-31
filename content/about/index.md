@@ -22,8 +22,8 @@ Humans get fast local waterfalls and interactive charts right inside chat, while
 Lately I've been running thousands of agent-eval trials through it to see where models debug incidents cleanly and where they ring the same tool 1,072 times in a row.
 
 Outside of that, my idea of a relaxing hobby is a little suspect.
-At the keyboard, that means piping Formula 1 race weekends into OpenTelemetry ([bargeboard](https://github.com/CtrlSpice/bargeboard)) so I can query pit-wall disasters in SQL, and learning acoustic signal processing from scratch for open-source wireless in-ear monitors with snap-on jewellery covers ([presger](https://github.com/CtrlSpice/presger)).
-Between builds, I draw pixel art for [Lulu](https://github.com/CtrlSpice/lulu) (the pink axolotl napping on the desk above), poke at experimental systems languages, and plot how to render *Doom* across trace waterfall bars.
+At the keyboard, that means piping Formula 1 race weekends into OpenTelemetry ([bargeboard](https://github.com/CtrlSpice/bargeboard)) so I can query pit-wall disasters in SQL, and learning acoustic signal processing from scratch for open-source wireless in-ear monitors ([presger](https://github.com/CtrlSpice/presger)).
+Between builds, I draw pixel art for [Lulu](https://github.com/CtrlSpice/lulu) (the pink axolotl napping on the desk above) and poke at experimental systems languages.
 
 Away from the screen: fibre craft, sustainability, 3D printing, eyeing a pink runaway wheeled alarm clock as a robot chassis, naming home machines after Ann Leckie's *Imperial Radch* warships, and commuting year-round by bike without a car through sideways coastal rain.
 
