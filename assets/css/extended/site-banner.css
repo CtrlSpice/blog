@@ -28,7 +28,7 @@
     0 2px 8px -2px rgb(0 0 0 / 42%),
     0 16px 32px -18px rgb(0 0 0 / 55%);
 
-  background-color: #222232;
+  background-color: #262739;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
       0 2px 8px -2px rgb(0 0 0 / 42%),
       0 16px 32px -18px rgb(0 0 0 / 55%);
 
-    background-color: #222232;
+    background-color: #262739;
   }
 }
 
