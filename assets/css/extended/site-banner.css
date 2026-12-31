@@ -31,6 +31,18 @@
   background-color: #211d2e;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-season]) .site-banner {
+    --hero-border: color-mix(in srgb, #523629 30%, var(--color-border));
+    --hero-shadow: 0 1px 0 rgb(0 0 0 / 35%);
+    --hero-wide-shadow:
+      0 2px 8px -2px rgb(0 0 0 / 42%),
+      0 16px 32px -18px rgb(0 0 0 / 55%);
+
+    background-color: #211d2e;
+  }
+}
+
 .site-banner__media {
   display: block;
   width: 100%;
@@ -50,6 +62,16 @@
 
 :root[data-theme='dark'] .site-banner__media--night {
   display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-season]) .site-banner__media--day {
+    display: none;
+  }
+
+  :root:not([data-season]) .site-banner__media--night {
+    display: block;
+  }
 }
 
 .site-banner__img {
@@ -132,7 +154,6 @@
 }
 
 .site-pill-nav .site-title-heart::after {
-  top: 0.05em;
   font-size: 0.3em;
 }
 
@@ -173,10 +194,6 @@
 .site-pill-menu a:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-}
-
-.site-pill-sep {
-  display: none;
 }
 
 .site-pill-nav .seasonal-controls {
@@ -281,6 +298,17 @@
     --pill-heart: #ff8799;
   }
 
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-season]) .site-pill-nav {
+      --pill-bg: rgb(25 23 36 / 74%);
+      --pill-shadow: 0 2px 12px rgb(10 9 18 / 22%);
+      --pill-ink: color-mix(in srgb, var(--color-base-content) 94%, #ffffff);
+      --pill-ink-strong: #f4f1fb;
+      --pill-hover-bg: rgb(255 255 255 / 8%);
+      --pill-heart: #ff8799;
+    }
+  }
+
   .site-pill-nav::before {
     content: '';
     position: absolute;
@@ -351,10 +379,6 @@
 
   .site-pill-menu a[aria-current='page'] {
     color: var(--pill-ink-strong);
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 1.5px;
     text-decoration-color: color-mix(in srgb, var(--pill-ink-strong) 45%, transparent);
   }
 
@@ -363,46 +387,35 @@
     outline-offset: 1px;
   }
 
-  .site-pill-sep {
-    display: none;
-  }
-
-  .header--banner .site-pill-nav .seasonal-controls {
+  .site-pill-nav .seasonal-controls {
     background: transparent;
-    border: 0;
     font-size: 13px;
   }
 
-  .header--banner .site-pill-nav .seasonal-controls > button {
+  .site-pill-nav .seasonal-controls > button {
     min-height: 28px;
     color: var(--pill-ink);
     font-size: inherit;
     background: transparent;
-    border-radius: 999px;
   }
 
-  .header--banner .site-pill-nav .seasonal-controls > button:hover {
+  .site-pill-nav .seasonal-controls > button:hover {
     color: var(--pill-ink-strong);
     background: var(--pill-hover-bg);
   }
 
-  .header--banner .site-pill-nav .seasonal-controls > button:focus-visible {
+  .site-pill-nav .seasonal-controls > button:focus-visible {
     outline: 2px solid var(--pill-ink-strong);
     outline-offset: 1px;
   }
 
   .site-pill-nav #season-toggle {
-    width: auto;
-    min-height: 28px;
     padding: 0.2rem 0.45rem;
-    border-radius: 999px;
     gap: 0.3rem;
   }
 
   .site-pill-nav #day-night-toggle {
-    min-height: 28px;
     padding: 0.2rem 0.42rem;
-    border-radius: 999px;
   }
 
   .site-pill-nav #season-picker {
@@ -439,22 +452,20 @@
     font-size: 14px;
   }
 
-  .header--banner .site-pill-nav .seasonal-controls {
+  .site-pill-nav .seasonal-controls {
     font-size: 14px;
   }
 
-  .header--banner .site-pill-nav .seasonal-controls > button {
+  .site-pill-nav .seasonal-controls > button {
     min-height: 32px;
   }
 
   .site-pill-nav #season-toggle {
-    min-height: 32px;
     padding: 0.3rem 0.55rem;
     gap: 0.35rem;
   }
 
   .site-pill-nav #day-night-toggle {
-    min-height: 32px;
     padding: 0.3rem 0.5rem;
   }
 }
