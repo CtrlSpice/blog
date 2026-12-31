@@ -12,24 +12,32 @@ hideCTA = true
 hiddenInRss = true
 +++
 
-![Mila with their bicycle on a forest trail.](mila-bike-portrait.jpg)
+![Mila smiling on the shore of Lake Louise in Banff, wearing a dark hoodie and backpack with a trekking pole in hand and snow-capped mountains behind turquoise water.](mila-lake-louise.jpg)
 
-I'm Mila (they/them).
-I live in Squamish, BC, and I build observability tooling.
+I'm Mila (they/them), a systems engineer living in Squamish, BC.
+Most of my work goes into [otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer), a local OpenTelemetry viewer backed by DuckDB.
 
-Most of my time these days goes into [otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer), a local OpenTelemetry viewer I've been maintaining since 2023.
-It takes OTLP over HTTP or gRPC and shows you your telemetry in a browser.
+## What I've built lately
 
-<!-- TODO: screenshot — trace waterfall, real (Bargeboard/F1) data, dark mode. Recapture at 2x: window at 1920 logical px => file must be 3840 wide. Then flatten RGBA -> RGB and `oxipng -o4 --strip all` (drops stray pHYs/eXIf). Add alt text (describe the view, for screen readers) + a caption that says what you're looking at, e.g. "a race weekend's telemetry, viewed locally". -->
+- An interactive Model Context Protocol (MCP) App that streams binary Apache Arrow charts straight from DuckDB into chat.
+- MCP debugging tools and a built-in eval view for comparing runs, tuned on Grafana's `o11y-bench` so agents match its accuracy across 36 model configs in 65% fewer tokens and 30% less wall time.
+- Custom C/C++ DuckDB extensions that stream Arrow and Parquet Variant end to end, preserving strict types and 64-bit integers from ingest to zero-copy browser views.
+- A cross-signal query compiler and postings index tuned around DuckDB Variant shredding, searching 50M+ telemetry rows inside a 2 GB memory cap with zero disk spill.
 
-Before all this I did a few other kinds of engineering: deployment automation at a telecom, where I built a tick-based state machine that resolves blue-green deployments based on production metrics; firmware testing at a fiber-optics company, where I thermal-cycled switches in environmental chambers to see how they'd do in a desert; and a college applied-research lab, where I prototyped pro-athlete vision-training drills as a Unity game to see how they could be made accessible to more people.
+## Other projects and hobbies
 
-Away from the keyboard: fibre craft, sustainability, car-free bike life, and Formula 1.
+{{< side-figure src="qwen-pelican.png" alt="Pixel art of an unbothered capybara in a purple headband eating grass while a pelican tries to swallow its head." side="right" align="end" width="240" height="160" pixel="true" >}}
+- [bargeboard](https://github.com/CtrlSpice/bargeboard), an OpenTelemetry Collector for Formula 1 timing data
+- Signal processing for earbuds tuned to reverse-slope hearing loss
+- Formal verification of stateful systems, apparently
+- A broken robot vacuum waiting to become a rover
+- Year-round cargo bike life
+- Fibre craft and pixel shenanigans
+{{< /side-figure >}}
 
 ## Looking for my next role
 
-Observability or developer tooling work, remote, Americas time zones.
-If you've poked around here or the [otel-desktop-viewer repo](https://github.com/CtrlSpice/otel-desktop-viewer) and think I'd be a good fit for something you're hiring for, I'd love to hear from you.
-My [CV](/cv/) has the details, with a [PDF](/mila-ardath-cv.pdf) if you need one.
+Remote in Americas time zones, working on agent observability, observability, or developer tooling.
+If my work looks like a fit for your team, get in touch below.
 
 {{< social >}}

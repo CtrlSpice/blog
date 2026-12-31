@@ -37,6 +37,11 @@
       {{- partial "svg.html" (dict "name" "github") -}}
     </a>
     {{- end }}
+    {{- with $hire.linkedin }}
+    <a href="{{ . }}" rel="me" aria-label="Mila on LinkedIn" title="LinkedIn">
+      {{- partial "svg.html" (dict "name" "linkedin") -}}
+    </a>
+    {{- end }}
     {{- with $hire.bluesky }}
     <a href="{{ . }}" rel="me" aria-label="Mila on Bluesky" title="Bluesky">
       {{- partial "svg.html" (dict "name" "bluesky") -}}
