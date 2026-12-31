@@ -22,7 +22,7 @@ Alternate title + summary pairs to choose from over coffee:
 - Option C: title = "Graphs in Chat, Tables for Agents" / summary = "Building the MCP server and inline MCP App in otel-desktop-viewer v0.11.1"
 
 Spine status:
-- Cold-reader intro and 36-run score-tabs table + blue-flag Lulu are rendered live so you can click through all 18 model families and 3 scoring tabs at http://localhost:13141/mcp-o11y-bench/.
+- Cold-reader intro and 36-run score-tabs table + blue-flag Lulu are rendered live so you can click through all 18 models and 3 scoring tabs at http://localhost:13141/mcp-o11y-bench/.
 - Body sections are left as concise bullets per post-spine so we can unbullet one section at a time before capturing the [VISUAL:] batch.
 -->
 
@@ -104,7 +104,7 @@ Against Grafana's MCP server, pass rates tied (`83.5%` vs `83.6%`) while every s
 - State the fairness upgrade up front: last time, `otel-desktop-viewer` ran through OpenCode with `bash` and a 68-line `SKILL.md` while Grafana's MCP server (`mcp-grafana`) ran on `o11y-bench`'s minimal Python and LiteLLM loop (`agent_runner.py`).
 - This time I ditched OpenCode, `bash`, and `SKILL.md` and plugged `http://localhost:8000/mcp` directly into Grafana's own `agent_runner.py` (`50`-step cap, parallel 9-line `487`-byte system prompt) across all 36 matched model and reasoning-effort pairs (`5,508` trials per stack, `11,016` total).
 - Frame why the table has three tabs (`Clean-45`, `Reconciled-51`, and `Stock-51`) before the callout: Grafana's stack queries Prometheus and Tempo, which extrapolate scrape rates and bin raw span durations into histogram buckets at query time, while `otel-desktop-viewer` computes exact numbers from local DuckDB tables.
-- Lead with the headline takeaway right above the table: across all 36 matched pairs on `Clean-45`, `Pass@1` tied at `83.5%` vs `83.6%` (`Pass^3` `70.6%` vs `70.7%`), while `otel-desktop-viewer` used fewer tokens on all `36` of `36` pairs (`101.8k` vs `281.3k` mean, `-65.0%` per-pair mean), finished faster on `31` of `36` pairs (`50.7 s` vs `84.1 s` mean, `-30.3%`), and hit `4.1x` fewer crashes and timeouts across all `5,508` trials per stack (`16` vs `66`).
+- Lead with the headline takeaway right above the table: across all 36 matched pairs on `Clean-45`, `Pass@1` tied at `83.5%` vs `83.6%` (`Pass^3` `70.6%` vs `70.7%`), while `otel-desktop-viewer` used fewer tokens on all `36` of `36` pairs (`102.4k` vs `281.3k` mean, `-64.8%` per-pair mean), finished faster on `31` of `36` pairs (`50.7 s` vs `84.1 s` mean, `-30.3%`), and hit `4.1x` fewer crashes and timeouts across all `5,508` trials per stack (`16` vs `66`).
 
 {{< lulu-note title="Quick recap: Clean-45, Reconciled-51, Stock-51, Pass@1, and Pass^3" pose="happy" side="right" collapsible=true >}}
 - **Clean-45:** The 45 tasks where raw DuckDB math and Prometheus or Tempo targets agreed when I froze the split in the first post.
