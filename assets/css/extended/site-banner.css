@@ -1,0 +1,460 @@
+/* Winter computer lab banner header across the site (Day/Night pair).
+ * Edge-to-edge on <= 1367px viewports; softly bounded at its native 1344x448
+ * stage with flush-top rounded bottom corners on wider displays.
+ */
+
+.site-banner {
+  --hero-border: color-mix(in srgb, #553631 24%, var(--color-border));
+  --hero-shadow: 0 4px 14px -10px rgb(74 78 99 / 22%);
+  --hero-wide-shadow:
+    0 2px 6px -2px rgb(74 78 99 / 14%),
+    0 14px 28px -18px rgb(74 78 99 / 28%);
+
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  overflow: hidden;
+  line-height: 0;
+  background-color: #9f8e99;
+  border-bottom: 1px solid var(--hero-border);
+  box-shadow: var(--hero-shadow);
+}
+
+:root[data-theme='dark'] .site-banner {
+  --hero-border: color-mix(in srgb, #523629 30%, var(--color-border));
+  --hero-shadow: 0 1px 0 rgb(0 0 0 / 35%);
+  --hero-wide-shadow:
+    0 2px 8px -2px rgb(0 0 0 / 42%),
+    0 16px 32px -18px rgb(0 0 0 / 55%);
+
+  background-color: #211d2e;
+}
+
+.site-banner__media {
+  display: block;
+  width: 100%;
+  max-width: 1344px;
+  margin-inline: auto;
+  aspect-ratio: 3 / 1;
+  line-height: 0;
+}
+
+.site-banner__media--night {
+  display: none;
+}
+
+:root[data-theme='dark'] .site-banner__media--day {
+  display: none;
+}
+
+:root[data-theme='dark'] .site-banner__media--night {
+  display: block;
+}
+
+.site-banner__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+@media screen and (min-width: 1368px) {
+  .site-banner {
+    box-sizing: content-box;
+    max-width: 1344px;
+    margin-inline: auto;
+    border-inline: 1px solid var(--hero-border);
+    border-radius: 0 0 14px 14px;
+    box-shadow: var(--hero-wide-shadow);
+  }
+}
+
+.header--banner {
+  position: relative;
+}
+
+@media screen {
+  .header--banner + .main {
+    padding-top: 0.5rem;
+  }
+
+  .header--banner + .main .home-posts {
+    margin-top: 0.75rem;
+  }
+}
+
+.site-masthead {
+  max-width: calc(var(--main-width) + var(--gap) * 2);
+  margin-inline: auto;
+  padding: 1.25rem var(--gap) 0;
+  line-height: 1.25;
+}
+
+/* Base (<= 959px): keep logo, links, and controls in flow below the banner. */
+.site-pill-nav {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.6rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.site-pill-nav .logo {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+.site-pill-nav .logo > a {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Atkinson Hyperlegible Next', system-ui, 'Segoe UI', sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.site-pill-nav .logo > a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.site-pill-nav .site-title-heart::after {
+  top: 0.05em;
+  font-size: 0.3em;
+}
+
+.site-pill-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.site-pill-menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.4rem 0.65rem;
+  color: var(--primary);
+  font-size: 15px;
+  line-height: 1.25;
+  border-radius: 999px;
+}
+
+.site-pill-menu a:hover {
+  color: var(--color-primary);
+}
+
+.site-pill-menu a[aria-current='page'] {
+  color: var(--primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.site-pill-menu a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.site-pill-sep {
+  display: none;
+}
+
+.site-pill-nav .seasonal-controls {
+  background: color-mix(in srgb, var(--color-base-content) 6%, transparent);
+  border: 0;
+}
+
+.site-pill-nav .seasonal-controls > button {
+  font-size: 15px;
+  border-radius: 999px;
+}
+
+.site-pill-nav .seasonal-controls > button:hover {
+  background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+}
+
+.site-pill-nav #season-toggle {
+  width: auto;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 999px;
+}
+
+.site-pill-nav #day-night-toggle {
+  padding: 0.4rem 0.55rem;
+  border-radius: 999px;
+}
+
+@media screen and (max-width: 600px) {
+  .site-masthead {
+    padding-top: 1rem;
+  }
+
+  .site-pill-nav {
+    justify-content: space-between;
+    column-gap: 0.5rem;
+  }
+
+  .site-pill-nav .logo {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .site-pill-menu {
+    gap: 0;
+  }
+
+  .site-pill-menu a {
+    padding-inline: 0.45rem;
+  }
+
+  .site-pill-menu li:first-child a {
+    margin-left: -0.45rem;
+  }
+}
+
+@media screen and (min-width: 960px) {
+  .site-masthead {
+    margin: 0;
+    padding: 0;
+  }
+
+  .header--banner + .main {
+    padding-top: 1.5rem;
+  }
+
+  .header--banner + .main .home-posts {
+    margin-top: 0;
+  }
+
+  .header--banner + .main :is(.post-header, .page-header) {
+    margin-top: 1rem;
+  }
+
+  /* Keep backdrop-filter on ::before so #season-picker (position: fixed) stays viewport-anchored. */
+  .site-pill-nav {
+    --pill-bg: color-mix(in srgb, var(--color-base-100) 82%, transparent);
+    --pill-shadow: 0 2px 12px rgb(74 78 99 / 10%);
+    --pill-ink: var(--color-base-content);
+    --pill-ink-strong: var(--color-base-content);
+    --pill-hover-bg: color-mix(in srgb, var(--color-base-content) 8%, transparent);
+    --pill-heart: var(--color-error);
+
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    z-index: 20;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.05rem;
+    padding: 2px 5px;
+    border-radius: 999px;
+  }
+
+  :root[data-theme='dark'] .site-pill-nav {
+    --pill-bg: rgb(25 23 36 / 74%);
+    --pill-shadow: 0 2px 12px rgb(10 9 18 / 22%);
+    --pill-ink: color-mix(in srgb, var(--color-base-content) 94%, #ffffff);
+    --pill-ink-strong: #f4f1fb;
+    --pill-hover-bg: rgb(255 255 255 / 8%);
+    --pill-heart: #ff8799;
+  }
+
+  .site-pill-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 0;
+    box-shadow: var(--pill-shadow);
+    pointer-events: none;
+  }
+
+  .site-pill-nav .logo {
+    margin-right: 0.4rem;
+    flex-shrink: 0;
+  }
+
+  .site-pill-nav .logo > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0.2rem 0.45rem;
+    color: var(--pill-ink-strong);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    border-radius: 999px;
+  }
+
+  .site-pill-nav .logo > a:hover {
+    color: var(--pill-ink-strong);
+    background: var(--pill-hover-bg);
+  }
+
+  .site-pill-nav .logo > a:focus-visible {
+    outline: 2px solid var(--pill-ink-strong);
+    outline-offset: 1px;
+    border-radius: 999px;
+  }
+
+  .site-pill-nav .site-title-heart::after {
+    top: 0.04em;
+    color: var(--pill-heart);
+    font-size: 0.34em;
+  }
+
+  .site-pill-menu {
+    gap: 0.05rem;
+    margin-right: 0.35rem;
+  }
+
+  .site-pill-menu a {
+    min-height: 28px;
+    padding: 0.2rem 0.45rem;
+    color: var(--pill-ink);
+    font-size: 13px;
+    line-height: 1.25;
+    border-radius: 999px;
+  }
+
+  .site-pill-menu a:hover {
+    color: var(--pill-ink-strong);
+    background: var(--pill-hover-bg);
+  }
+
+  .site-pill-menu a[aria-current='page'] {
+    color: var(--pill-ink-strong);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--pill-ink-strong) 45%, transparent);
+  }
+
+  .site-pill-menu a:focus-visible {
+    outline: 2px solid var(--pill-ink-strong);
+    outline-offset: 1px;
+  }
+
+  .site-pill-sep {
+    display: none;
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls {
+    background: transparent;
+    border: 0;
+    font-size: 13px;
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls > button {
+    min-height: 28px;
+    color: var(--pill-ink);
+    font-size: inherit;
+    background: transparent;
+    border-radius: 999px;
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls > button:hover {
+    color: var(--pill-ink-strong);
+    background: var(--pill-hover-bg);
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls > button:focus-visible {
+    outline: 2px solid var(--pill-ink-strong);
+    outline-offset: 1px;
+  }
+
+  .site-pill-nav #season-toggle {
+    width: auto;
+    min-height: 28px;
+    padding: 0.2rem 0.45rem;
+    border-radius: 999px;
+    gap: 0.3rem;
+  }
+
+  .site-pill-nav #day-night-toggle {
+    min-height: 28px;
+    padding: 0.2rem 0.42rem;
+    border-radius: 999px;
+  }
+
+  .site-pill-nav #season-picker {
+    font-size: 15px;
+  }
+}
+
+@media screen and (min-width: 1120px) {
+  .site-pill-nav {
+    top: 14px;
+    right: max(16px, calc((100% - 1344px) / 2 + 18px));
+    gap: 0.1rem;
+    padding: 3px 6px;
+  }
+
+  .site-pill-nav .logo {
+    margin-right: 0.65rem;
+  }
+
+  .site-pill-nav .logo > a {
+    min-height: 32px;
+    padding: 0.3rem 0.55rem;
+    font-size: 15px;
+  }
+
+  .site-pill-menu {
+    gap: 0.1rem;
+    margin-right: 0.55rem;
+  }
+
+  .site-pill-menu a {
+    min-height: 32px;
+    padding: 0.3rem 0.55rem;
+    font-size: 14px;
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls {
+    font-size: 14px;
+  }
+
+  .header--banner .site-pill-nav .seasonal-controls > button {
+    min-height: 32px;
+  }
+
+  .site-pill-nav #season-toggle {
+    min-height: 32px;
+    padding: 0.3rem 0.55rem;
+    gap: 0.35rem;
+  }
+
+  .site-pill-nav #day-night-toggle {
+    min-height: 32px;
+    padding: 0.3rem 0.5rem;
+  }
+}

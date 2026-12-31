@@ -1,95 +1,57 @@
-<header class="header">
-    <nav class="header-nav">
-        <div class="logo">
-            {{- $label_text := (site.Params.label.text | default site.Title) }}
-            {{- if site.Title }}
-            <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ $label_text }} (Alt + H)" aria-label="{{ $label_text }}">
-                {{- if site.Params.label.icon }}
-                {{- $img := resources.Get site.Params.label.icon }}
-                {{- if $img }}
-                    {{- $processableFormats := (slice "jpg" "jpeg" "png" "tif" "bmp" "gif") -}}
-                    {{- if hugo.IsExtended -}}
-                        {{- $processableFormats = $processableFormats | append "webp" -}}
-                    {{- end -}}
-                    {{- $prod := (hugo.IsProduction | or (eq site.Params.env "production")) }}
-                    {{- if and (in $processableFormats $img.MediaType.SubType) (eq $prod true)}}
-                        {{- if site.Params.label.iconHeight }}
-                            {{- $img = $img.Resize (printf "x%d" site.Params.label.iconHeight) }}
-                        {{ else }}
-                            {{- $img = $img.Resize "x30" }}
-                        {{- end }}
-                    {{- end }}
-                    <img src="{{ $img.Permalink }}" alt="" aria-label="logo"
-                        height="{{- site.Params.label.iconHeight | default "30" -}}">
-                {{- else }}
-                <img src="{{- site.Params.label.icon | absURL -}}" alt="" aria-label="logo"
-                    height="{{- site.Params.label.iconHeight | default "30" -}}">
-                {{- end -}}
-                {{- else if hasPrefix site.Params.label.iconSVG "<svg" }}
-                    {{ site.Params.label.iconSVG | safeHTML }}
-                {{- end -}}
-                {{- if eq $label_text "ctrlspice.codes" -}}
-                <span class="site-title">ctrlsp<span class="site-title-heart" aria-hidden="true">ı</span>ce.codes</span>
-                {{- else -}}
-                {{- $label_text -}}
-                {{- end -}}
-            </a>
+<header class="header header--banner">
+  <div class="site-banner">
+    <picture class="site-banner__media site-banner__media--day">
+      <source srcset="/images/banners/winter-lab-day-github-readme-1344x448.png" media="(prefers-reduced-motion: reduce)">
+      <img class="site-banner__img" src="/images/banners/winter-lab-day-github-readme-1344x448.gif" width="1344" height="448" alt="Pixel art of a sleepy early-winter morning computer lab: Sol the smiling sun peeks over snow-capped mountains outside the window while the desk lamp sits turned off, a monitor shows otel-desktop-viewer in light mode, and Lulu the pink axolotl, Clawd, Qwen the capybara, and Wilbur the yellow duck sleep beside a Mac keyboard and a steaming Cat Dad mug." decoding="async" fetchpriority="high">
+    </picture>
+    <picture class="site-banner__media site-banner__media--night">
+      <source srcset="/images/banners/winter-lab-github-readme-1344x448.png" media="(prefers-reduced-motion: reduce)">
+      <img class="site-banner__img" src="/images/banners/winter-lab-github-readme-1344x448.gif" width="1344" height="448" alt="Pixel art of a cozy winter computer lab at night: snow falls past Luna the moon and the Gemini twin sparks outside the window while a warm desk lamp lights a monitor showing otel-desktop-viewer, with Lulu the pink axolotl, Clawd, Qwen the capybara, and Wilbur the yellow duck resting beside a Mac keyboard and a steaming Cat Dad mug." decoding="async" fetchpriority="high">
+    </picture>
+  </div>
+  <div class="site-masthead">
+    <nav class="site-pill-nav" aria-label="Primary">
+      {{- $label_text := (site.Params.label.text | default site.Title) }}
+      {{- if site.Title }}
+      <div class="logo">
+        <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ $label_text }} (Alt + H)" aria-label="{{ $label_text }}"{{- if .IsHome }} aria-current="page"{{- end }}>
+          {{- if eq $label_text "ctrlspice.codes" -}}
+          <span class="site-title">ctrlsp<span class="site-title-heart" aria-hidden="true">ı</span>ce.codes</span>
+          {{- else -}}
+          {{- $label_text -}}
+          {{- end -}}
+        </a>
+      </div>
+      <span class="site-pill-sep" aria-hidden="true"></span>
+      {{- end }}
+      {{- $currentPage := . }}
+      <ul class="site-pill-menu">
+        {{- range site.Menus.main }}
+        {{- if and (ne .Identifier "home") (ne .URL "/") }}
+        {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
+        {{- $page_url := $currentPage.Permalink | absLangURL }}
+        {{- $is_current := eq $menu_item_url $page_url }}
+        {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
+        <li>
+          <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
+          {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}
+          {{- if $is_current }} class="active" aria-current="page"{{- end }}>
+            <span>{{- .Pre }}{{- .Name -}}{{ .Post -}}</span>
+            {{- if (findRE "://" .URL) }}&nbsp;
+            <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                <path d="M15 3h6v6"></path>
+                <path d="M10 14L21 3"></path>
+            </svg>
             {{- end }}
-
-            {{- if and (not site.Params.disableLangToggle) hugo.IsMultilingual }}
-            <div class="logo-switches">
-                {{- if (not site.Params.disableLangToggle) }}
-                    {{- $lang := .Lang}}
-                    {{- with site.Home.Translations }}
-                    {{- $separator := or $label_text (not site.Params.disableThemeToggle)}}
-                    {{- if $separator }}<span class="nav-sep">|</span>{{ end }}
-                    <ul class="lang-menu">
-                        {{- range . -}}
-                        {{- if ne $lang .Lang }}
-                        <li>
-                            <a href="{{- .Permalink -}}" title="{{ .Language.Params.languageAltTitle | default (.Language.LanguageName | emojify) | default (.Lang | title) }}"
-                                aria-label="{{ .Language.LanguageName | default (.Lang | title) }}">
-                                {{- if (and site.Params.displayFullLangName (.Language.LanguageName)) }}
-                                {{- .Language.LanguageName | emojify -}}
-                                {{- else }}
-                                {{- .Lang | title -}}
-                                {{- end -}}
-                            </a>
-                        </li>
-                        {{- end -}}
-                        {{- end}}
-                    </ul>
-                    {{- end }}
-                {{- end }}
-            </div>
-            {{- end }}
-        </div>
-        {{- $currentPage := . }}
-        <ul id="menu" class="menu">
-            {{- range site.Menus.main }}
-            {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
-            {{- $page_url:= $currentPage.Permalink | absLangURL }}
-            {{- $is_search := eq (site.GetPage .KeyName).Layout `search` }}
-            <li>
-                <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }} {{- cond $is_search (" (Alt + /)" | safeHTMLAttr) ("" | safeHTMLAttr ) }}"
-                {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
-                    <span {{- if eq $menu_item_url $page_url }} class="active" {{- end }}>
-                        {{- .Pre }}
-                        {{- .Name -}}
-                        {{ .Post -}}
-                    </span>
-                    {{- if (findRE "://" .URL) }}&nbsp;
-                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
-                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
-                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
-                        <path d="M15 3h6v6"></path>
-                        <path d="M10 14L21 3"></path>
-                    </svg>
-                    {{- end }}
-                </a>
-            </li>
-            {{- end }}
-        </ul>
-        {{- partial "theme-controls.html" . }}
+          </a>
+        </li>
+        {{- end }}
+        {{- end }}
+      </ul>
+      <span class="site-pill-sep" aria-hidden="true"></span>
+      {{- partial "theme-controls.html" . }}
     </nav>
+  </div>
 </header>

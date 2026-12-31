@@ -1,0 +1,19 @@
+Winter Computer Lab Banner Licensing Notice
+
+Standalone pixel-art sprites of Lulu, Qwen, Wilbur, Luna, and Sol from
+CtrlSpice/lulu (https://github.com/CtrlSpice/lulu) are released under the
+CC0 1.0 Universal (public domain) dedication.
+
+The composite winter computer lab banner and OpenGraph card files also
+include Clawd (Anthropic) and, in the night scenes, the Gemini twin sparks
+(Google) as unofficial fan art:
+
+- static/images/banners/winter-lab-github-readme-1344x448.gif
+- static/images/banners/winter-lab-github-readme-1344x448.png
+- static/images/banners/winter-lab-day-github-readme-1344x448.gif
+- static/images/banners/winter-lab-day-github-readme-1344x448.png
+- static/og-default.png
+
+Because these composite files contain third-party characters and marks as
+unofficial fan art, they are NOT released under CC0 and are not affiliated
+with or endorsed by Anthropic or Google.
