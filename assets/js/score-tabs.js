@@ -9,6 +9,9 @@ const MODEL_ICON_PREFIXES = [
   ['Gemini', 'gemini'],
   ['Gemma', 'gemma'],
   ['GLM', 'zhipu'],
+  ['Mistral', 'mistral'],
+  ['Kimi', 'kimi'],
+  ['Muse', 'meta'],
 ];
 
 function iconSlugForModel(model) {
