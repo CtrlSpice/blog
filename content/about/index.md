@@ -15,20 +15,20 @@ hiddenInRss = true
 ![Mila with their bicycle on a forest trail.](mila-bike-portrait.jpg)
 
 I'm Mila (they/them).
-I live in Squamish, BC, and I build observability tooling.
+I live in Squamish, BC, and I build developer tools and observability infrastructure.
 
-Most of my time these days goes into [otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer), a local OpenTelemetry viewer I've been maintaining since 2023.
-It takes OTLP over HTTP or gRPC and shows you your telemetry in a browser.
+Most of my time goes into [otel-desktop-viewer](https://github.com/CtrlSpice/otel-desktop-viewer), a local OpenTelemetry workbench I've been maintaining since 2023.
+It runs as a single binary backed by DuckDB, turning raw traces, metrics, and logs into a browser UI for humans and structured command-line and Model Context Protocol (MCP) queries for coding agents.
+Lately I've been adding built-in agent evaluations so you can benchmark how models debug real telemetry right next to the data they read.
 
-<!-- TODO: screenshot — trace waterfall, real (Bargeboard/F1) data, dark mode. Recapture at 2x: window at 1920 logical px => file must be 3840 wide. Then flatten RGBA -> RGB and `oxipng -o4 --strip all` (drops stray pHYs/eXIf). Add alt text (describe the view, for screen readers) + a caption that says what you're looking at, e.g. "a race weekend's telemetry, viewed locally". -->
-
-Before all this I did a few other kinds of engineering: deployment automation at a telecom, where I built a tick-based state machine that resolves blue-green deployments based on production metrics; firmware testing at a fiber-optics company, where I thermal-cycled switches in environmental chambers to see how they'd do in a desert; and a college applied-research lab, where I prototyped pro-athlete vision-training drills as a Unity game to see how they could be made accessible to more people.
+I care a lot about tools that stay calm under pressure and respect working memory, whether that means legible queries, predictable schemas, or compiler-enforced invariants.
+Outside the viewer, that curiosity pulls me into pixel-art sprite toolchains ([Lulu](https://github.com/CtrlSpice/lulu), the pink axolotl you'll spot around this site), experimental systems languages, and small hardware builds.
 
 Away from the keyboard: fibre craft, sustainability, car-free bike life, and Formula 1.
 
 ## Looking for my next role
 
-Observability or developer tooling work, remote, Americas time zones.
+Observability, developer tooling, or agent infrastructure, remote in Americas time zones.
 If you've poked around here or the [otel-desktop-viewer repo](https://github.com/CtrlSpice/otel-desktop-viewer) and think I'd be a good fit for something you're hiring for, I'd love to hear from you.
 My [CV](/cv/) has the details, with a [PDF](/mila-ardath-cv.pdf) if you need one.
 
