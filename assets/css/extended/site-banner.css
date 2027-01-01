@@ -16,7 +16,7 @@
   border-radius: 0;
   overflow: hidden;
   line-height: 0;
-  background-color: #9f8e99;
+  background-color: #a39198;
   border-bottom: 1px solid var(--hero-border);
   box-shadow: var(--hero-shadow);
 }
@@ -28,7 +28,7 @@
     0 2px 8px -2px rgb(0 0 0 / 42%),
     0 16px 32px -18px rgb(0 0 0 / 55%);
 
-  background-color: #211d2e;
+  background-color: #262739;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
       0 2px 8px -2px rgb(0 0 0 / 42%),
       0 16px 32px -18px rgb(0 0 0 / 55%);
 
-    background-color: #211d2e;
+    background-color: #262739;
   }
 }
 
